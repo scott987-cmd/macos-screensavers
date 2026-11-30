@@ -8,10 +8,10 @@ def build():
     s = Scene(
         5,
         12,
-        (-0.72, 0.35, 0.37),
-        (2.2, 1.47, 0.82),
-        (0.55, 0.48, 0.42),
-        (0.23, 0.23, 0.20),
+        (-0.89, -0.21, 0.35),
+        (2.82, 2.16, 1.51),
+        (0.20, 0.188, 0.162),
+        (0.12, 0.138, 0.126),
         0.021,
         (0, 2, 1, 10),
         1.12,
@@ -82,7 +82,6 @@ def build():
         )
 
     def ballpos(t):
-        t * TAU
         # Two physically scaled arcs per loop. At the near contact the lens resolves the felt.
         q = (t + 0.25) % 1
         horizontal = 1.35 * np.sin(q * TAU)
@@ -114,7 +113,7 @@ def build():
         )
     s.path(pts, 0.029, "e7dbc1", 9, g, sides=6)
     # Thin felt fibres break the outline, especially against the dark stand.
-    for k in range(325):
+    for k in range(1150):
         d = rng.normal(size=3)
         d /= np.linalg.norm(d)
         end = d * rng.uniform(1.008, 1.029) + np.cross(d, [1.0, 0.0, 0.0]) * 0.016
@@ -209,11 +208,47 @@ def build():
                 foot,
                 sides=5,
             )
-        s.rod(
-            (-0.075, 0, 0.105), (-0.094, 0, 0.255), 0.043, "d8d0b9", 17, foot, r2=0.050
+        # Continuous ankle, Achilles, calf and knee silhouette as the shoe slides.
+        profile = np.array(
+            [
+                (0.092, -0.077, 0.038, 0.038),
+                (0.124, -0.078, 0.044, 0.041),
+                (0.160, -0.082, 0.036, 0.035),
+                (0.215, -0.093, 0.037, 0.034),
+                (0.265, -0.105, 0.042, 0.038),
+                (0.337, -0.116, 0.048, 0.043),
+                (0.415, -0.143, 0.065, 0.058),
+                (0.491, -0.156, 0.080, 0.067),
+                (0.550, -0.166, 0.076, 0.060),
+                (0.605, -0.162, 0.061, 0.052),
+                (0.662, -0.148, 0.061, 0.057),
+                (0.696, -0.140, 0.067, 0.059),
+                (0.735, -0.145, 0.070, 0.067),
+                (0.855, -0.118, 0.091, 0.081),
+                (0.96, -0.09, 0.097, 0.089),
+            ]
         )
-        s.rod((-0.094, 0, 0.255), (-0.17, 0, 0.66), 0.051, "b67a56", 17, foot, r2=0.071)
-        s.rod((-0.17, 0, 0.66), (-0.09, 0, 0.96), 0.072, "ad7351", 17, foot, r2=0.097)
+        azimuth = np.linspace(0, TAU, 31)
+        for lo, hi, tone in [(0.092, 0.246, "c7c5b4"), (0.246, 0.96, "ac7456")]:
+            levels = np.linspace(lo, hi, 35)
+            leg = []
+            for h in levels:
+                axis, fore, aft = [
+                    np.interp(h, profile[:, 0], profile[:, k]) for k in (1, 2, 3)
+                ]
+                muscle = np.exp(-(((h - 0.465) / 0.103) ** 2))
+                crest = (
+                    0.009 * muscle * np.maximum(np.cos(azimuth + side * 0.6), 0) ** 3
+                )
+                knit = 0.0015 * np.cos(12 * azimuth) if h <= 0.246 else 0.0
+                leg.extend(
+                    zip(
+                        axis + (fore + crest + knit) * np.cos(azimuth),
+                        (aft + knit) * np.sin(azimuth) + side * 0.014 * muscle,
+                        np.full_like(azimuth, h),
+                    )
+                )
+            s.mesh(leg, quad_indices(len(levels), len(azimuth)), tone, 17, foot)
         s.rod((-0.11, 0, 0.84), (-0.09, 0, 1.09), 0.098, "e2dbc9", 17, foot, r2=0.105)
 
     def player(t):

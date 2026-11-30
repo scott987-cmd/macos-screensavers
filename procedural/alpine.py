@@ -1,7 +1,7 @@
 """Expedition camera crossing a glacial valley alongside a suspended gondola."""
 
 import numpy as np
-from geometry import TAU, Scene, rgb, transform
+from geometry import TAU, Scene, quad_indices, rgb, transform
 
 
 def relief(x, y):
@@ -20,21 +20,37 @@ def relief(x, y):
     return lo * (1 - y) + hi * y
 
 
+def stream_axis(y):
+    return -0.19 * y + 2.7 * np.sin(y * 0.085)
+
+
+def stream_bed(y):
+    return -35.0 + 0.041 * y + 0.16 * np.sin(y * 0.055)
+
+
 def peaks(x, y):
     bank = 22 * (1 - np.exp(-((np.abs(x + 0.19 * y) / 25) ** 2)))
     z = -36 + bank + 0.050 * y
+    wx0 = x + 4.3 * relief(0.048 * x, 0.041 * y)
+    wy0 = y + 3.8 * relief(0.034 * x + 22, 0.048 * y)
     for px, py, ht, sx, sy in [
         (-49, 60, 49, 27, 28),
-        (52, 70, 71, 28, 27),
-        (-23, 107, 77, 30, 29),
-        (10, 119, 71, 29, 35),
+        (52, 70, 63, 33, 31),
+        (-23, 107, 64, 36, 29),
+        (10, 119, 68, 32, 41),
         (66, 128, 86, 34, 34),
         (-84, 130, 74, 41, 40),
         (27, 155, 73, 33, 24),
         (-30, 16, 24, 12, 18),
+        (-32, 106, 61, 24, 33),
+        (-7, 117, 59, 28, 34),
+        (39, 74, 56, 30, 22),
+        (24, 134, 66, 32, 25),
     ]:
-        a = np.arctan2((y - py) / sy, (x - px) / sx)
-        q = np.sqrt(((x - px) / sx) ** 2 + ((y - py) / sy) ** 2) * (
+        wx = wx0 + 2.1 * np.sin(0.084 * y + px)
+        wy = wy0 + 0.16 * (x - px)
+        a = np.arctan2((wy - py) / sy, (wx - px) / sx)
+        q = np.sqrt(((wx - px) / sx) ** 2 + ((wy - py) / sy) ** 2) * (
             1 + 0.16 * np.sin(3 * a + px) + 0.08 * np.cos(5 * a + py)
         )
         z = np.maximum(z, -30 + 0.048 * y + ht * np.maximum(0, 1 - q / 1.43) ** 1.18)
@@ -44,18 +60,24 @@ def peaks(x, y):
         + 0.19 * relief(0.88 * x, 0.91 * y)
     )
     shoulder = relief(0.038 * x, 0.044 * y)
-    return z + crags * (1.3 + 0.036 * np.maximum(0, z + 18)) + 3.3 * shoulder
+    rock = z + crags * (1.5 + 0.058 * np.maximum(0, z + 18)) + 3.8 * shoulder
+    distance = np.abs(x - stream_axis(y))
+    bank = np.clip((distance - 0.80) / 8.0, 0, 1)
+    bank *= bank * (3 - 2 * bank)
+    end = np.clip((y - 49.0) / 17.0, 0, 1)
+    weight = (1.0 - bank) * (1.0 - end * end * (3.0 - 2.0 * end))
+    return rock * (1 - weight) + (stream_bed(y) + 0.075 * distance) * weight
 
 
 def build():
     s = Scene(
         7,
         20,
-        (-0.76, -0.32, 0.70),
-        (1.85, 1.67, 1.42),
-        (0.26, 0.34, 0.50),
-        (0.35, 0.49, 0.64),
-        0.0042,
+        (-0.76, 0.52, 0.32),
+        (2.05, 1.73, 1.37),
+        (0.176, 0.251, 0.36),
+        (0.31, 0.42, 0.55),
+        0.0033,
         (0, 26, 4, 74),
         1.04,
         0.6,
@@ -66,36 +88,65 @@ def build():
     col = rgb("494e53") * (0.92 + 0.26 * relief(x * 0.19, y * 0.19))[..., None]
     s.grid(x, y, z, col.reshape(-1, 3), 12)
     # The lateral moraine and a pale braided glacial stream are visible far below.
-    yy = np.linspace(-54, 130, 180)
-    xx = -0.19 * yy + 2.7 * np.sin(yy * 0.085)
+    yy = np.linspace(-54, 49, 180)
+    xx = stream_axis(yy)
     verts = []
     for vx, vy in zip(xx, yy):
         verts.extend(
             [
-                (vx - 1.1, vy, peaks(vx - 1.1, vy) + 0.13),
-                (vx + 1.1, vy, peaks(vx + 1.1, vy) + 0.13),
+                (vx - 0.62 - 0.15 * np.sin(0.2 * vy), vy, stream_bed(vy) + 0.072),
+                (vx + 0.62 - 0.15 * np.sin(0.2 * vy), vy, stream_bed(vy) + 0.072),
             ]
         )
-    from geometry import quad_indices
-
-    s.mesh(verts, quad_indices(len(yy), 2), "799a9c")
-    for _ in range(235):
-        xx = rng.uniform(-68, 58)
-        yy = rng.uniform(-16, 78)
-        zz = peaks(xx, yy)
-        if zz > -12:
+    s.mesh(verts, quad_indices(len(yy), 2), "435858")
+    # Larch stands break up the glacial floor. Each irregular crown tapers through branch whorls.
+    centers = rng.uniform((-52, -12), (52, 65), (72, 2))
+    groves = (centers[:, None, :] + rng.normal(size=(72, 27, 2)) * [3.9, 4.8]).reshape(
+        -1, 2
+    )
+    floor = peaks(groves[:, 0], groves[:, 1])
+    angles = np.linspace(0, TAU, 11)
+    vertices = []
+    indices = []
+    colors = []
+    for j, ((tx, ty), ground) in enumerate(zip(groves, floor)):
+        if ground > -7 or abs(tx - stream_axis(ty)) < 1.3:
             continue
-        h = rng.uniform(1.0, 2.85)
-        for k in range(2):
-            s.rod(
-                (xx, yy, zz + k * h * 0.31),
-                (xx, yy, zz + h * (0.77 + 0.23 * k)),
-                h * (0.21 - 0.055 * k),
-                "344b49",
-                0,
-                r2=0.012,
-                sides=6,
+        h = rng.uniform(0.60, 1.9)
+        radius = 0.26 * h
+        crown = []
+        for level, width in [
+            (0.03, 0.09),
+            (0.13, 1.0),
+            (0.30, 0.48),
+            (0.35, 0.76),
+            (0.53, 0.32),
+            (0.58, 0.53),
+            (0.78, 0.22),
+            (0.99, 0.012),
+        ]:
+            spread = (
+                radius
+                * width
+                * (
+                    1
+                    + 0.23 * np.sin(5 * angles + j)
+                    + 0.13 * np.cos(3 * angles + level)
+                )
             )
+            crown.extend(
+                zip(
+                    tx + spread * np.cos(angles),
+                    ty + spread * np.sin(angles),
+                    ground + h * (level + 0.043 * width * np.sin(3 * angles + j)),
+                )
+            )
+        indices.extend(quad_indices(8, len(angles)) + len(vertices))
+        colors.extend(
+            [rgb(["35453d", "364c42", "414b41", "465248"][j % 4])] * len(crown)
+        )
+        vertices.extend(crown)
+    s.mesh(vertices, indices, colors)
 
     def cable(x):
         return (x, 0.24 * x + 3, 8.0 + 0.0034 * x * x + 0.105 * x)

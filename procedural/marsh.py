@@ -3,39 +3,86 @@
 import math
 
 import numpy as np
-from geometry import TAU, Scene, transform
+from geometry import TAU, Scene, quad_indices, rgb, transform
 
 
-def feather(s, a, b, width, col, g, mat=7):
+def feather(s, a, b, width, col, g):
     a, b = np.array(a), np.array(b)
     v = b - a
     side = np.cross(v, [0, 0, 1])
     side /= max(0.0001, np.linalg.norm(side))
-    p = []
-    for tt in np.linspace(0, 1, 8):
-        center = (
-            a
-            + v * tt
-            + np.array([-0.045 * np.sin(tt * np.pi), 0, 0.028 * np.sin(tt * np.pi)])
-        )
-        w = width * (0.015 + 0.985 * np.sin(np.pi * tt) ** 0.77)
-        p.extend([center + side * w, center + [0, 0, 0.024], center - side * w])
-    from geometry import quad_indices
+    vertices, uv = [], []
+    for shaft in np.linspace(0, 1, 14):
+        bow = np.sin(shaft * np.pi)
+        center = a + v * shaft + np.array([-0.033 * bow, 0, 0.031 * bow])
+        for vane in np.linspace(-1, 1, 5):
+            width_at = width * (0.008 + 0.992 * bow**0.72) * (1 - 0.20 * vane)
+            point = center + side * vane * width_at
+            point[2] += 0.026 * bow * (1 - vane * vane) - 0.017 * shaft * vane
+            vertices.append(point)
+            uv.append((shaft, vane))
+    s.mesh(vertices, quad_indices(14, 5), col, 27, g, uv=uv)
 
-    s.mesh(p, quad_indices(8, 3), col, mat, g)
+
+def plumage(s, root):
+    # A single loft through breast, shoulders, neck and skull avoids joints in silhouette.
+    profile = np.array(
+        [
+            (-0.76, 0, 0.016, 0.019),
+            (-0.51, -0.010, 0.135, 0.135),
+            (-0.19, 0.008, 0.21, 0.217),
+            (0.13, 0.022, 0.215, 0.23),
+            (0.38, 0.044, 0.17, 0.18),
+            (0.53, 0.070, 0.116, 0.115),
+            (0.76, 0.115, 0.087, 0.085),
+            (1.01, 0.15, 0.069, 0.074),
+            (1.24, 0.154, 0.063, 0.072),
+            (1.34, 0.153, 0.078, 0.093),
+            (1.43, 0.158, 0.095, 0.105),
+            (1.52, 0.154, 0.080, 0.083),
+            (1.59, 0.145, 0.042, 0.046),
+        ]
+    )
+    xs = np.linspace(profile[0, 0], profile[-1, 0], 65)
+    angle = np.linspace(0, TAU, 25)
+    vertices, colors = [], []
+    for x in xs:
+        z, ry, rz = [np.interp(x, profile[:, 0], profile[:, j]) for j in (1, 2, 3)]
+        vertices.extend(
+            zip(np.full_like(angle, x), ry * np.cos(angle), z + rz * np.sin(angle))
+        )
+        dark = np.clip((x - 0.43) / 0.44, 0, 1) * np.clip((1.45 - x) / 0.18, 0, 1)
+        cheek = np.clip(0.27 + 0.60 * np.sin(angle), 0, 1)
+        colors.extend(rgb("d4d5c8") * (1 - (0.66 + 0.21 * cheek[:, None]) * dark))
+    s.mesh(vertices, quad_indices(len(xs), len(angle)), colors, 7, root)
+    for side_sign in [-1, 1]:
+        for row in range(3):
+            for j in range(6):
+                x = 0.35 - j * 0.125 + 0.025 * (row % 2)
+                spread = np.sqrt(max(0.05, 1 - ((x - 0.02) / 0.70) ** 2))
+                y = side_sign * (0.105 + 0.045 * row) * spread
+                z = (0.21 - 0.052 * row) * spread
+                feather(
+                    s,
+                    (x, y, z),
+                    (x - 0.25, y * 1.05, z - 0.044),
+                    0.055,
+                    ["c2c6bb", "cdd1c5", "bbc1b6"][(j + row) % 3],
+                    root,
+                )
 
 
 def build():
     s = Scene(
         3,
         16,
-        (-0.36, 0.65, 0.64),
-        (1.37, 1.37, 1.37),
-        (0.38, 0.40, 0.43),
-        (0.53, 0.56, 0.58),
-        0.006,
+        (-0.39, 0.85, 0.34),
+        (2.05, 1.89, 1.63),
+        (0.149, 0.171, 0.21),
+        (0.35, 0.385, 0.42),
+        0.014,
         (0, 6, 3, 29),
-        1.05,
+        0.94,
         4.2,
     )
     rng = s.rng
@@ -128,10 +175,7 @@ def build():
             )
 
         root = s.group(journey)
-        s.ell((0, 0, 0), (0.75, 0.205, 0.232), "cdd0c9", 7, root, angles=(0, -0.055, 0))
-        s.rod((0.49, 0, 0.065), (0.88, 0, 0.130), 0.111, "606261", 7, root, r2=0.081)
-        s.rod((0.88, 0, 0.130), (1.16, 0, 0.156), 0.081, "494c4b", 7, root, r2=0.071)
-        s.rod((1.16, 0, 0.156), (1.43, 0, 0.139), 0.071, "454948", 7, root, r2=0.064)
+        plumage(s, root)
         for kk in range(8):
             f = kk / 7
             feather(
@@ -142,7 +186,6 @@ def build():
                 "8f948d",
                 root,
             )
-        s.ell((1.43, 0, 0.15), (0.18, 0.095, 0.112), "dcddd2", 7, root)
         s.ell((1.44, 0, 0.228), (0.09, 0.074, 0.035), "7c4c46", 7, root)
         s.rod((1.55, 0, 0.14), (1.91, 0, 0.115), 0.054, "636461", 7, root, r2=0.003)
         for sd in [-1, 1]:
@@ -176,7 +219,6 @@ def build():
                 )
 
             wing = s.group(flap, root)
-            from geometry import quad_indices
 
             leading = []
             for f in np.linspace(0, 1, 16):

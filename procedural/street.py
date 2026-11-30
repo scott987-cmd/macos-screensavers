@@ -9,9 +9,9 @@ def build():
         2,
         18,
         (-0.24, -0.45, 0.78),
-        (0.39, 0.55, 0.69),
-        (0.17, 0.22, 0.28),
-        (0.019, 0.040, 0.056),
+        (0.11, 0.17, 0.24),
+        (0.052, 0.088, 0.120),
+        (0.009, 0.023, 0.032),
         0.018,
         (0, 14, 5, 40),
         1.14,
@@ -41,6 +41,30 @@ def build():
             shade = ["675f59", "746b62", "645f59", "746e62", "5d6466"][j % 5]
             s.box((wall, y, h / 2), (3.6, 5.5, h), shade, 20)
             s.box((facade - side * 0.12, y, 2.74), (0.46, 5.65, 0.31), "544f48", 1)
+            # Downpipe elbows, damp sill and projecting canvas over asymmetric storefronts.
+            pipe_x = facade - side * 0.25
+            s.path(
+                [
+                    (pipe_x, y - 2.32, 0.14),
+                    (pipe_x, y - 2.32, 2.65),
+                    (pipe_x - side * 0.20, y - 2.32, 2.91),
+                    (pipe_x - side * 0.20, y - 2.32, h - 0.18),
+                ],
+                0.053,
+                "535d59",
+                2,
+            )
+            if j % 3 != 1:
+                inner = facade - side * 0.23
+                lip = facade - side * (1.05 + 0.15 * (j % 3))
+                s.quad(
+                    (inner, y - 2.12, 3.15),
+                    (inner, y + 0.70, 3.15),
+                    (lip, y + 0.70, 2.80),
+                    (lip, y - 2.12, 2.80),
+                    ["64554b", "525d56", "705e52"][j % 3],
+                    17,
+                )
             for level in range(1, floors + 1):
                 z = level * 2.64 + 1.42
                 s.box(
@@ -57,7 +81,7 @@ def build():
                         (facade - side * 0.117, wy, z),
                         (0.04, 0.89, 1.18),
                         win,
-                        4 if win in windows[:4] else 22,
+                        28 if win in windows[:4] else 22,
                     )
                     s.box((facade - side * 0.142, wy, z), (0.04, 0.035, 1.19), "514a45")
                 if level % 3 == 1:
@@ -130,7 +154,7 @@ def build():
         s.box((side * 1.03, 0, 2.64), (0.09, 6.38, 0.22), gold, 2, car)
         for y in np.linspace(-2.70, 2.70, 7):
             for z in [1.65, 3.18]:
-                s.box((side * 1.015, y, z), (0.10, 0.72, 0.89), "bfa06c", 4, car)
+                s.box((side * 1.015, y, z), (0.10, 0.72, 0.89), "b38b55", 28, car)
                 s.box((side * 1.085, y - 0.39, z), (0.07, 0.075, 1.02), paint, 2, car)
                 s.box((side * 1.075, y, z + 0.14), (0.04, 0.75, 0.051), gold, 2, car)
                 if int((y + 3) * 10 + z) % 3:
@@ -170,7 +194,7 @@ def build():
                     (xx, yy, z),
                     (0.87, 0.085, 0.91),
                     "b7c3b9" if z < 2 else "d9b785",
-                    22 if z < 2 else 4,
+                    22 if z < 2 else 28,
                     car,
                 )
                 s.box(
@@ -211,6 +235,40 @@ def build():
         s.rod((xx, -3.28, 0.89), (xx, -3.33, 0.89), 0.146, "907e59", 2, car, sides=24)
     s.ell((-0.46, -3.303, 1.61), (0.18, 0.021, 0.22), "484b43", 0, car)
     s.box((0, -3.319, 1.18), (1.93, 0.054, 0.048), gold, 2, car)
+
+    for side in [-1, 1]:
+        for x in [-0.49, 0.49]:
+            y = side * 3.325
+            s.path(
+                [
+                    (x - 0.23, y, 1.28),
+                    (x - 0.05, y + side * 0.013, 1.52),
+                    (x + 0.19, y + side * 0.016, 1.80),
+                ],
+                0.012,
+                "404442",
+                2,
+                car,
+            )
+        for y in [-2.2, 1.85]:
+            s.path(
+                [
+                    (side * 1.09, y, 1.10),
+                    (side * 1.14, y, 1.15),
+                    (side * 1.14, y, 1.51),
+                    (side * 1.09, y, 1.54),
+                ],
+                0.020,
+                "a39071",
+                2,
+                car,
+            )
+    for y in [-1.82, 1.47]:
+        s.ell((0, y, 4.17), (0.42, 0.35, 0.092), "777972", 2, car)
+        for i in range(5):
+            s.box(
+                (0, y + (i - 2) * 0.085, 4.24), (0.48, 0.027, 0.020), "393f40", 2, car
+            )
 
     def returning(t):
         return transform((-1.24, -22 + 130 * ((t + 0.16) % 1), 0.02), (0, 0, np.pi))

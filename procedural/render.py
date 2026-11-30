@@ -64,18 +64,35 @@ def main():
                 ],
                 check=True,
             )
-        np.concatenate(scene.vertices).tofile(folder / "vertices")
-        np.concatenate(scene.indices).astype(np.uint32).tofile(folder / "indices")
+        vertices = np.concatenate(scene.vertices)
+        triangles = np.concatenate(scene.indices).astype(np.uint32).reshape(-1, 3)
+        vertices.tofile(folder / "vertices")
+        triangles.tofile(folder / "indices")
+        # Moving actors receive stage light and appear in each animated shadow map.
+        # The diffuse bake only traces geometry fixed in world coordinates.
+        tag = vertices[triangles[:, 0], 9:11]
+        opaque_stage = (tag[:, 1] == 0) & ~np.isin(tag[:, 0], [3, 16, 21])
+        triangles[opaque_stage].tofile(folder / "stage-indices")
         with (folder / "frames").open("wb") as f:
-            for i in range(count):
-                f.write(
-                    scene.frame(
-                        (args.still / period) % 1
-                        if args.still is not None
-                        else i / count,
-                        args.width / args.height,
-                    )
+            # Paired aperture positions have zero centroid. Temporal samples span a 180-degree shutter.
+            aperture = []
+            for j in range(4):
+                angle = j * 2.399963229728653
+                sample = np.sqrt((j + 0.5) / 4) * np.array(
+                    [np.cos(angle), np.sin(angle)]
                 )
+                aperture.extend([sample, -sample])
+            for i in range(count):
+                center = args.still if args.still is not None else i / args.fps
+                for j, offset in enumerate(aperture):
+                    shutter = ((j + 0.5) / len(aperture) - 0.5) * 0.5 / args.fps
+                    f.write(
+                        scene.frame(
+                            ((center + shutter) / period) % 1,
+                            args.width / args.height,
+                            offset,
+                        )
+                    )
         rendered = folder / dst.name
         cmd = [
             exe,

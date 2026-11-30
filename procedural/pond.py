@@ -128,10 +128,10 @@ def build():
     s = Scene(
         8,
         18,
-        (0.33, -0.19, 0.93),
-        (1.34, 1.48, 1.08),
-        (0.38, 0.66, 0.63),
-        (0.026, 0.17, 0.17),
+        (-0.49, 0.43, 0.76),
+        (2.3, 2.05, 1.20),
+        (0.105, 0.225, 0.192),
+        (0.009, 0.064, 0.059),
         0.097,
         (0, 2, -1.4, 12),
         1.12,
@@ -148,14 +148,33 @@ def build():
         y = rng.uniform(-6, 23)
         r = rng.uniform(0.07, 0.68)
         z = -3.62 + 0.18 * np.sin(x * 0.6 + y * 0.27)
-        s.ell(
-            (x, y, z),
-            (r * 1.23, r * 0.92, r * 0.54),
+        lat, lon = np.meshgrid(
+            np.linspace(-np.pi / 2, np.pi / 2, 10),
+            np.linspace(0, TAU, 19),
+            indexing="ij",
+        )
+        lump = (
+            1
+            + 0.13 * np.sin(3 * lon + 0.8 * j) * np.cos(lat) ** 2
+            + 0.070 * np.cos(5 * lon - 2 * lat + j) * np.cos(lat)
+        )
+        stone = np.stack(
+            (
+                x + r * (1.16 * lump * np.cos(lat) * np.cos(lon) + 0.14 * np.sin(lat)),
+                y + r * 0.88 * lump * np.cos(lat) * np.sin(lon),
+                z
+                + r
+                * (
+                    0.52 * np.sin(lat) + 0.06 * lump * np.cos(lat) * np.sin(2 * lon + j)
+                ),
+            ),
+            axis=-1,
+        )
+        s.mesh(
+            stone,
+            quad_indices(*lat.shape),
             ["766f58", "8a8267", "686b5a", "777c65"][j % 4],
             15,
-            angles=(0, 0.12 * j, j),
-            sides=12,
-            rings=7,
         )
     for j in range(67):
         x = rng.uniform(-10, 11)
@@ -177,30 +196,29 @@ def build():
         )
         # A notched leaf, with a curved rim and raised veins visible against the surface.
         ring = np.linspace(a + 0.13, a + TAU - 0.14, 46)
-        p = [(x, y, -0.051)]
-        p += [
-            (
-                x + r * np.cos(v),
-                y + r * 0.72 * np.sin(v),
-                -0.095 + 0.026 * np.sin(4 * v),
+
+        def leaf(radius, angle, x=x, y=y, a=a, r=r):
+            scallop = 1 + 0.040 * np.cos(5 * angle + a) + 0.025 * np.cos(11 * angle - a)
+            return (
+                x + r * radius * scallop * np.cos(angle),
+                y + 0.77 * r * radius * scallop * np.sin(angle),
+                -0.075
+                + 0.024 * radius * np.cos(angle - a)
+                + 0.023 * radius**3 * np.sin(6 * angle + a),
             )
-            for v in ring
-        ]
+
+        sheet = [leaf(f, angle) for f in np.linspace(0.004, 1.0, 8) for angle in ring]
         s.mesh(
-            p,
-            [(0, k, k + 1) for k in range(1, len(ring))],
-            ["53703e", "71884b", "667a42"][j % 3],
-            23,
+            sheet, quad_indices(8, len(ring)), ["557044", "72824c", "627340"][j % 3], 23
         )
-        for v in ring[::7]:
-            s.rod(
-                (x, y, -0.069),
-                (x + 0.94 * r * np.cos(v), y + 0.68 * r * np.sin(v), -0.10),
-                0.009,
-                "748150",
-                23,
-                sides=4,
-            )
+        for v in ring[2::5]:
+            rib = [
+                (px, py, pz - 0.007)
+                for px, py, pz in [
+                    leaf(f, v + 0.09 * f) for f in np.linspace(0.04, 0.91, 7)
+                ]
+            ]
+            s.path(rib, 0.005, "748150", 23, sides=4)
     for i, (ox, oy, oz, rx, ry, sz, ph, col) in enumerate(
         [
             (0, 0.08, -1.32, 3.15, 0.82, 1.20, -0.45, "cc532e"),

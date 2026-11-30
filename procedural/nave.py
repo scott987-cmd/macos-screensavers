@@ -13,9 +13,9 @@ def build():
         6,
         24,
         (0.83, 0.30, 0.64),
-        (1.05, 0.85, 0.62),
-        (0.25, 0.27, 0.32),
-        (0.055, 0.054, 0.061),
+        (1.60, 1.30, 0.92),
+        (0.32, 0.365, 0.43),
+        (0.045, 0.049, 0.054),
         0.007,
         (0, 14, 9, 37),
         1.12,
@@ -45,6 +45,20 @@ def build():
                 )
             for zz, r in [(1.0, 0.65), (8.25, 0.68), (8.43, 0.73), (8.62, 0.78)]:
                 s.rod((x, yy, zz), (x, yy, zz + 0.12), r, edge, 11, sides=16)
+            for a in np.arange(9) * TAU / 9:
+                # Carved crockets curl out from the bell beneath the abacus.
+                direction = np.array([np.cos(a), np.sin(a)])
+                leaf = []
+                for rad, z in [
+                    (0.54, 7.91),
+                    (0.61, 8.08),
+                    (0.72, 8.24),
+                    (0.74, 8.32),
+                    (0.66, 8.37),
+                ]:
+                    point = np.array([x, yy]) + rad * direction
+                    leaf.append((*point, z))
+                s.path(leaf, 0.074, edge, 11, sides=7)
             if j < 7:
                 # Arches parallel to the nave leave the aisles visible.
                 for off, rad in [(0, 0.275), (-0.25, 0.10), (0.25, 0.10)]:

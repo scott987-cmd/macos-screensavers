@@ -10,10 +10,10 @@ def build():
     s = Scene(
         1,
         16,
-        (-0.54, 0.31, 0.67),
-        (1.12, 1.14, 1.12),
-        (0.30, 0.41, 0.55),
-        (0.21, 0.27, 0.34),
+        (-0.55, 0.75, 0.23),
+        (1.67, 1.42, 1.08),
+        (0.113, 0.182, 0.267),
+        (0.124, 0.169, 0.208),
         0.0048,
         (0, 6, 6, 33),
         1.02,
@@ -32,30 +32,62 @@ def build():
 
     def stack(cx, cy, r, h, seed):
         gen = np.random.default_rng(seed)
-        angle = np.linspace(0, TAU, 43)
-        jitter = gen.uniform(-0.17, 0.17, 42)
-        jitter = np.r_[jitter, jitter[0]]
-        levels = np.array([-0.13, 0.06, 0.25, 0.48, 0.72, 0.86, 1.0]) * h
-        vertices = []
-        for j, z in enumerate(levels):
-            radius = (
-                r
-                * np.array([1.34, 1.22, 1.13, 0.96, 0.87, 0.76, 0.58])[j]
-                * (
-                    1
-                    + jitter
-                    + 0.13 * np.sin(3 * angle + 0.4 * j)
-                    + 0.07 * np.cos(7 * angle)
-                )
-            )
-            zz = z + np.sin(4 * angle + j * 0.5) * 0.07 * h
-            vertices.extend(
-                zip(cx + radius * np.cos(angle), cy + 0.72 * radius * np.sin(angle), zz)
-            )
         from geometry import quad_indices
 
-        s.mesh(vertices, quad_indices(len(levels), len(angle)), "424a4a", 1)
-        s.ell((cx, cy, h - 0.19), (r * 0.61, r * 0.45, 0.65), "454c45", 1)
+        theta = np.linspace(0, TAU, 77)
+        phase = gen.uniform(0, TAU, 6)
+        outline = (
+            1
+            + 0.16 * np.sin(3 * theta + phase[0])
+            + 0.085 * np.cos(5 * theta + phase[1])
+            + 0.06 * np.cos(8 * theta + phase[2])
+            + 0.026 * np.sin(17 * theta + phase[3])
+        )
+        rings = []
+        for z in np.linspace(-0.18, 1, 27):
+            bedding = z * 21 + 1.9 * np.cos(theta + phase[4]) + 0.34 * np.sin(4 * theta)
+            shelf = 0.042 * np.tanh(2.7 * np.sin(bedding))
+            cleft = 0.10 * np.exp(-6 * (np.sin(3 * theta + 0.39 * z + phase[5])) ** 2)
+            radius = (
+                r
+                * outline
+                * (
+                    1.24
+                    - 0.50 * z
+                    + shelf
+                    - cleft
+                    - 0.13 * np.exp(-(((z - 0.03) / 0.11) ** 2))
+                )
+            )
+            zz = h * (
+                z
+                + 0.095 * np.cos(2 * theta + phase[1])
+                + 0.038 * np.sin(7 * theta + phase[2])
+            )
+            rings.append(
+                np.stack(
+                    (
+                        cx + radius * np.cos(theta),
+                        cy + 0.70 * radius * np.sin(theta),
+                        zz,
+                    ),
+                    axis=-1,
+                )
+            )
+        # Close the cap with the same jagged perimeter, allowing bedding to level toward the station.
+        rim = rings[-1]
+        for f in [0.80, 0.56, 0.32, 0.08, 0.001]:
+            rings.append(
+                np.stack(
+                    (
+                        cx + f * (rim[:, 0] - cx),
+                        cy + f * (rim[:, 1] - cy),
+                        h + f * (rim[:, 2] - h) + 0.028 * h * (1 - f),
+                    ),
+                    axis=-1,
+                )
+            )
+        s.mesh(rings, quad_indices(len(rings), len(theta)), "4e514c", 1)
 
     stack(0, 6, 6.6, 6, 3)
     for i in range(18):
@@ -69,7 +101,7 @@ def build():
             i + 11,
         )
     for i in range(5):
-        stack(-58 + i * 12, 68 + i * 2, 12 - i, 4 + i * 0.48, 108 + i)
+        stack(-58 + i * 12, 68 + i * 2, 10.4 - i, [2.1, 4.8, 1.6, 3.4, 1.7][i], 108 + i)
     for bottom, top, r1, r2, col in [
         (5.85, 6.44, 2.05, 1.95, "626765"),
         (6.4, 8.25, 1.58, 1.36, "baafa1"),

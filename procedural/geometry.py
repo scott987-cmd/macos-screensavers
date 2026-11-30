@@ -99,17 +99,19 @@ class Scene:
         self.groups.append((parent, fn))
         return len(self.groups) - 1
 
-    def mesh(self, positions, indices, color, mat=0, group=0, normal=None):
+    def mesh(self, positions, indices, color, mat=0, group=0, normal=None, uv=None):
         p = np.asarray(positions, dtype=float).reshape(-1, 3)
         idx = np.asarray(indices, dtype=np.uint32).ravel()
         n = normals(p, idx) if normal is None else np.broadcast_to(normal, p.shape)
         col = rgb(color) if isinstance(color, str) else color
-        a = np.empty((len(p), 11), np.float32)
+        a = np.zeros((len(p), 13), np.float32)
         a[:, :3] = p
         a[:, 3:6] = n
         a[:, 6:9] = col
         a[:, 9] = mat
         a[:, 10] = group
+        if uv is not None:
+            a[:, 11:13] = uv
         if not np.isfinite(a).all():
             raise ValueError("Non-finite position, normal or colour in scene mesh")
         self.vertices.append(a)
@@ -168,6 +170,7 @@ class Scene:
             col,
             mat,
             group,
+            uv=np.tile([(0, 0), (1, 0), (1, 1), (0, 1)], (6, 1)),
         )
 
     def rod(self, a, b, r1, col, mat=0, group=0, r2=None, sides=10):
@@ -204,12 +207,18 @@ class Scene:
         for a, b in itertools.pairwise(points):
             self.rod(a, b, r, col, mat, group, sides=sides)
 
-    def frame(self, t, aspect):
+    def frame(self, t, aspect, aperture=(0.0, 0.0)):
         eye, target, fov, focus = self.camera(t)
         eye = np.asarray(eye)
         fwd = unit(np.asarray(target) - eye)
         right = unit(np.cross(fwd, (0, 0, 1)))
         up = np.cross(right, fwd)
+        # Off-axis thin-lens projection keeps the focus plane fixed across lens samples.
+        lens_radius = (0.027, 0.041, 0.057, 0.028, 0.011, 0.018, 0.045, 0.044)[
+            self.number - 1
+        ]
+        dx, dy = np.asarray(aperture) * lens_radius
+        eye = eye + dx * right + dy * up
         h = math.tan(math.radians(fov) * 0.5)
         buf = np.array(
             [
@@ -222,7 +231,7 @@ class Scene:
                 [*self.light, self.exposure],
                 [*self.fog, focus],
                 self.shadow(t) if callable(self.shadow) else self.shadow,
-                [self.dof, 0, 0, 0],
+                [self.dof, 0, dx / focus, dy / focus],
             ],
             np.float32,
         )

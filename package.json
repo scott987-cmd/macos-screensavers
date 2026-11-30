@@ -1,0 +1,9 @@
+{
+  "name": "macos-screensavers",
+  "version": "1.0.0",
+  "private": true,
+  "license": "ISC",
+  "dependencies": {
+    "three": "0.160.0"
+  }
+}

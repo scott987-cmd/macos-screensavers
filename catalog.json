@@ -1,0 +1,86 @@
+{
+  "Periapsis": {
+    "title": "近拱点",
+    "description": "远端机位看环形飞船飞掠旋转黑洞。九秒盘缘近景中，吸积盘亮丝沿阴影折起，右下角保留同步舱内视角。",
+    "bundle_id": "studio.periapsis.kerrflight.saver",
+    "principal": "PeriapsisFlightView",
+    "build": 4
+  },
+  "GalaxySaver": {
+    "title": "银河",
+    "description": "镜头穿行在两条旋臂之间，掠过亮星团、发射星云和遮住银心的尘埃带。",
+    "bundle_id": "com.dushibing.galaxysaver",
+    "principal": "GalaxySaverView",
+    "build": 2
+  },
+  "Gargantua": {
+    "title": "黑洞",
+    "description": "从薄盘侧面观察光线弯折与吸积盘两侧的亮度差。",
+    "bundle_id": "com.dushibing.gargantuasaver",
+    "principal": "GargantuaSaverView",
+    "build": 2
+  },
+  "Ringworld": {
+    "title": "行星环",
+    "description": "绕行气态巨行星，看卫星与环影扫过大气层。",
+    "bundle_id": "com.dushibing.ringworldsaver",
+    "principal": "RingworldSaverView",
+    "build": 2
+  },
+  "Nebula": {
+    "title": "星云",
+    "description": "沿视线穿过多层发光气体和暗尘，靠近云心的亮星。",
+    "bundle_id": "com.dushibing.nebulasaver",
+    "principal": "NebulaSaverView",
+    "build": 2
+  },
+  "Aurora": {
+    "title": "极光",
+    "description": "极光垂落在雪山上方，湖面的倒影随光幕移动。",
+    "bundle_id": "com.dushibing.aurorasaver",
+    "principal": "AuroraSaverView",
+    "build": 2
+  },
+  "Fireflies": {
+    "title": "萤火虫森林",
+    "description": "月光穿过杉树剪影，数千个光点在林间交错明灭。",
+    "bundle_id": "com.dushibing.firefliessaver",
+    "principal": "FirefliesSaverView",
+    "build": 2
+  },
+  "Jellyfish": {
+    "title": "深海水母",
+    "description": "发光的伞盖在水中收缩，触手跟随水流摆动。",
+    "bundle_id": "com.dushibing.jellyfishsaver",
+    "principal": "JellyfishSaverView",
+    "build": 2
+  },
+  "LiquidSilk": {
+    "title": "流光彩墨",
+    "description": "青色、品红与金色沿双重扭曲的噪声场流动。",
+    "bundle_id": "com.dushibing.liquidsilksaver",
+    "principal": "LiquidSilkSaverView",
+    "build": 2
+  },
+  "NeonFlow": {
+    "title": "霓虹流场",
+    "description": "明亮脉冲沿旋度噪声构成的三维流线穿行。",
+    "bundle_id": "com.dushibing.neonflowsaver",
+    "principal": "NeonFlowSaverView",
+    "build": 2
+  },
+  "Mandala": {
+    "title": "曼陀罗",
+    "description": "十二重旋转对称的分形图案随时间展开。",
+    "bundle_id": "com.dushibing.mandalasaver",
+    "principal": "MandalaSaverView",
+    "build": 2
+  },
+  "Mandelbulb": {
+    "title": "分形宇宙",
+    "description": "环绕三维 Mandelbulb 分形，观看曲面随幂次变化。",
+    "bundle_id": "com.dushibing.mandelbulbsaver",
+    "principal": "MandelbulbSaverView",
+    "build": 2
+  }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>银河 · GalaxySaver</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: none; }
+  canvas { display: block; }
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at center,
+      rgba(0,0,0,0) 55%, rgba(0,0,8,0.42) 100%);
+  }
+  #fade {
+    position: fixed; inset: 0; z-index: 10; background: #000;
+    transition: opacity 0.9s ease; pointer-events: none;
+  }
+  #fade.done { opacity: 0; }
+  .quickfade #fade { transition-duration: 0.3s; }
+</style>
+<script type="importmap">
+{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="vignette"></div>
+<div id="fade"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

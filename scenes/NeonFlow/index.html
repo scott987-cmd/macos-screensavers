@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>霓虹流场 · Neon Flow</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:none}
+  canvas{display:block}
+  #fade{position:fixed;inset:0;z-index:10;background:#000;transition:opacity 1.2s ease;pointer-events:none}
+  #fade.done{opacity:0}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const RECORD=new URLSearchParams(location.search).has('record');
+const T_LOOP=150,W=Math.PI*2/T_LOOP;
+if(RECORD){let s=0x9e3779b9;Math.random=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- CPU 端：curl-noise 流线积分（静态几何，能量脉冲在 shader 里跑） ---------- */
+function hash3(x,y,z){
+  let h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;
+  return h-Math.floor(h);
+}
+function vnoise(x,y,z){
+  const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z);
+  const xf=x-xi,yf=y-yi,zf=z-zi;
+  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
+  let r=0;
+  for(let dz=0;dz<2;dz++)for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){
+    r+=hash3(xi+dx,yi+dy,zi+dz)*(dx?u:1-u)*(dy?v:1-v)*(dz?w:1-w);
+  }
+  return r;
+}
+function fbm3(x,y,z){
+  return vnoise(x,y,z)*.55+vnoise(x*2.1,y*2.1,z*2.1)*.28+vnoise(x*4.3,y*4.3,z*4.3)*.17;
+}
+function curl(p){
+  const e=.12;
+  const dy1=fbm3(p[0],p[1]+e,p[2]),dy0=fbm3(p[0],p[1]-e,p[2]);
+  const dz1=fbm3(p[0],p[1],p[2]+e),dz0=fbm3(p[0],p[1],p[2]-e);
+  const dx1=fbm3(p[0]+e,p[1],p[2]),dx0=fbm3(p[0]-e,p[1],p[2]);
+  return [
+    (dy1-dy0)-(dz1-dz0),
+    (dz1-dz0)-(dx1-dx0),
+    (dx1-dx0)-(dy1-dy0),
+  ];
+}
+
+const LINES=1500,STEPS=110;
+const positions=[],aS=[],aId=[];
+for(let li=0;li<LINES;li++){
+  const th=Math.random()*Math.PI*2,phh=Math.acos(2*Math.random()-1);
+  const rr=2.2+Math.random()*5.5;
+  let p=[Math.sin(phh)*Math.cos(th)*rr,Math.cos(phh)*rr*.6,Math.sin(phh)*Math.sin(th)*rr];
+  const id=Math.random();
+  let prev=null;
+  for(let s=0;s<STEPS;s++){
+    const c=curl([p[0]*.2,p[1]*.2,p[2]*.2]);
+    const sw=[-p[2]*.3,0,p[0]*.3];                 // 加全局涡旋
+    const len=Math.hypot(c[0]+sw[0],c[1]+sw[1],c[2]+sw[2])+1e-6;
+    const dt=.11;
+    const np=[p[0]+(c[0]+sw[0])/len*dt*3.2,p[1]+(c[1]+sw[1])/len*dt*3.2,p[2]+(c[2]+sw[2])/len*dt*3.2];
+    if(prev){
+      positions.push(prev[0],prev[1],prev[2],np[0],np[1],np[2]);
+      const s0=(s-1)/(STEPS-1),s1=s/(STEPS-1);
+      aS.push(s0,s1);aId.push(id,id);
+    }
+    prev=np;p=np;
+  }
+}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(positions),3));
+geo.setAttribute('aS',new THREE.BufferAttribute(new Float32Array(aS),1));
+geo.setAttribute('aId',new THREE.BufferAttribute(new Float32Array(aId),1));
+
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x020108,1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+
+const mat=new THREE.ShaderMaterial({
+  uniforms:{uPh:{value:0}},
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`
+    uniform float uPh;
+    attribute float aS,aId;
+    varying float vS,vId,vPulse;
+    void main(){
+      vS=aS;vId=aId;
+      /* 能量脉冲沿线传播：整数圈/循环，无缝 */
+      float k=floor(1.+aId*3.);
+      float pulse=0.;
+      pulse+=exp(-26.*abs(fract(aS*1.3-uPh/6.2831853*k)-.5)*2.)*1.3;
+      pulse+=exp(-70.*abs(fract(aS*2.7+uPh/6.2831853*(k+1.)+.3)-.5)*2.)*.7;
+      vPulse=pulse;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    }`,
+  fragmentShader:`
+    varying float vS,vId,vPulse;
+    vec3 pal(float x){
+      return vec3(.5)+vec3(.5)*cos(6.2831853*(x+vec3(0.,.33,.67)));
+    }
+    void main(){
+      vec3 base=pal(vId*.9+.06)*.9;
+      float ends=smoothstep(0.,.12,vS)*smoothstep(1.,.88,vS);
+      vec3 c=base*vPulse*.6;
+      gl_FragColor=vec4(c,ends*.5);
+    }`,
+});
+const lines=new THREE.LineSegments(geo,mat);
+lines.frustumCulled=false;
+scene.add(lines);
+
+/* 中心能量核 */
+const coreU={uPh:{value:0}};
+{
+  const cv=document.createElement('canvas');cv.width=cv.height=128;
+  const ctx=cv.getContext('2d');
+  const g=ctx.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(160,120,255,.5)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),blending:THREE.AdditiveBlending,depthWrite:false,opacity:.85}));
+  sp.scale.setScalar(2.2);
+  scene.add(sp);
+}
+
+const composer=new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.5,.5,.0));
+composer.addPass(new OutputPass());
+
+let first=true;
+function draw(t){
+  const ph=(t%T_LOOP)*W;
+  mat.uniforms.uPh.value=ph;
+  const az=ph,el=.45+.3*Math.sin(ph*2);
+  const d=14.5+2.5*Math.sin(ph*3+1.2);
+  camera.position.set(Math.cos(az)*Math.cos(el)*d,Math.sin(el)*d,Math.sin(az)*Math.cos(el)*d);
+  camera.lookAt(0,0,0);
+  lines.rotation.y=-ph*.5;     // 半圈？需整：用 ph*1 太快——保持 0
+  lines.rotation.y=0;
+  composer.render();
+  if(first){first=false;document.getElementById('fade').classList.add('done');}
+}
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);
+});
+const clock=new THREE.Clock();
+if(RECORD){
+  document.getElementById('fade').style.display='none';
+  window.__renderAt=(t)=>{draw(t);return true;};
+  window.__recordReady=true;
+}else{
+  (function loop(){draw(clock.getElapsedTime());requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>

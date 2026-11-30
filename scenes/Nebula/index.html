@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>星云 · Nebula</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:none}
+  canvas{display:block}
+  #fade{position:fixed;inset:0;z-index:10;background:#000;transition:opacity 1.2s ease;pointer-events:none}
+  #fade.done{opacity:0}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../node_modules/three/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'three';
+const RECORD=new URLSearchParams(location.search).has('record');
+const T_LOOP=150,W=Math.PI*2/T_LOOP;
+
+const FRAG=/* glsl */`
+precision highp float;
+uniform float uPh;
+uniform vec2 uRes;
+#define TAU 6.2831853
+
+float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float noise3(vec3 p){
+  vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  float n000=h13(i),n100=h13(i+vec3(1,0,0)),n010=h13(i+vec3(0,1,0)),n110=h13(i+vec3(1,1,0));
+  float n001=h13(i+vec3(0,0,1)),n101=h13(i+vec3(1,0,1)),n011=h13(i+vec3(0,1,1)),n111=h13(i+vec3(1,1,1));
+  return mix(mix(mix(n000,n100,f.x),mix(n010,n110,f.x),f.y),
+             mix(mix(n001,n101,f.x),mix(n011,n111,f.x),f.y),f.z);
+}
+float fbm(vec3 p){
+  float v=0.,a=.52;
+  for(int i=0;i<5;i++){v+=a*noise3(p);p=p*2.13+vec3(1.7,9.2,4.1);a*=.5;}
+  return v;
+}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+
+float density(vec3 p){
+  vec3 q=p;
+  q.xz*=rot(uPh);                 // 星云整体随循环转 1 圈
+  float n=fbm(q*1.15);
+  n=n*1.55-.62;
+  n*=.3+1.5*pow(1.-abs(2.*fbm(q*2.8+11.)-1.),2.5);
+  /* 中空让恒星窝在腔体里 */
+  n-=.5*exp(-dot(p,p)*.45);
+  /* 边界衰减 */
+  n*=smoothstep(5.,2.4,length(p));
+  return clamp(n,0.,1.);
+}
+
+vec3 stars(vec3 d){
+  vec3 col=vec3(0);
+  for(float i=0.;i<2.;i++){
+    vec3 q=d*(90.+i*70.);
+    vec3 id=floor(q);
+    float h=h13(id);
+    vec3 f=fract(q)-.5;
+    float s=smoothstep(.3,.0,length(f))*step(.978,h);
+    col+=s*(.7+.3*sin(uPh*30.+h*77.))*mix(vec3(.7,.8,1.),vec3(1.,.8,.6),fract(h*9.));
+  }
+  return col;
+}
+
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  float az=uPh*2.;
+  float el=.25*sin(uPh*3.);
+  float cd=10.+1.2*sin(uPh);
+  vec3 ro=vec3(cos(az)*cos(el),sin(el),sin(az)*cos(el))*cd;
+  vec3 ww=normalize(-ro);
+  vec3 uu=normalize(cross(vec3(0,1,0),ww));
+  vec3 vv=cross(ww,uu);
+  vec3 rd=normalize(uv.x*uu+uv.y*vv+1.9*ww);
+
+  /* 体积步进 */
+  vec3 col=vec3(0);
+  float trans=1.;
+  float t0=max(cd-5.6,0.5);
+  float dith=h13(vec3(gl_FragCoord.xy,1.))*.28;
+  float t=t0+dith;
+  vec3 lightPos=vec3(0.);
+  for(int i=0;i<88;i++){
+    if(t>cd+5.6||trans<.02)break;
+    vec3 p=ro+rd*t;
+    float d=density(p);
+    if(d>.005){
+      float dl=length(p-lightPos);
+      float li=3.4/(1.+dl*dl*.5);                   // 中心恒星照明
+      vec3 emit=mix(vec3(.85,.12,.05),vec3(1.,.6,.16),clamp(d*2.2,0.,1.));   // 红橙
+      emit=mix(emit,vec3(.1,.36,1.),smoothstep(.3,.6,fbm(p*.55+7.)));       // 蓝区
+      emit=mix(emit,vec3(.75,.18,.95),smoothstep(.5,.78,fbm(p*.42-3.))*.7);  // 紫斑
+      /* 尘埃暗带 */
+      float dust=smoothstep(.55,.85,fbm(p*.8+23.));
+      emit*=1.-dust*.75;
+      float a=d*.55;
+      col+=trans*emit*(li+.18)*a;
+      trans*=1.-a;
+    }
+    t+=.22;
+  }
+  /* 中心恒星本体 */
+  float starD=length(cross(rd,normalize(-ro)))*cd;
+  float core=exp(-starD*starD*9.)*trans;
+  col+=vec3(1.,.93,.8)*core*3.;
+  col+=vec3(.5,.6,1.)*exp(-starD*2.2)*trans*.35;
+  /* 背景星 */
+  col+=stars(rd)*trans;
+
+  col=1.-exp(-col*2.1);
+  col=pow(col,vec3(.82));
+  vec2 q=gl_FragCoord.xy/uRes;
+  col*=.4+.6*pow(36.*q.x*q.y*(1.-q.x)*(1.-q.y),.16);
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+const PR=Math.min(window.devicePixelRatio||1,1.5);
+renderer.setPixelRatio(PR);
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const mat=new THREE.ShaderMaterial({
+  uniforms:{uPh:{value:0},uRes:{value:new THREE.Vector2()}},
+  vertexShader:`void main(){gl_Position=vec4(position,1.);}`,
+  fragmentShader:FRAG,
+});
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+
+let first=true;
+function draw(t){
+  mat.uniforms.uPh.value=(t%T_LOOP)*W;
+  mat.uniforms.uRes.value.set(renderer.domElement.width,renderer.domElement.height);
+  renderer.render(scene,cam);
+  if(first){first=false;document.getElementById('fade').classList.add('done');}
+}
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);});
+const clock=new THREE.Clock();
+if(RECORD){
+  document.getElementById('fade').style.display='none';
+  window.__renderAt=(t)=>{draw(t);return true;};
+  window.__recordReady=true;
+}else{
+  (function loop(){draw(clock.getElapsedTime());requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>

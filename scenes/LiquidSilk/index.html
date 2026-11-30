@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>流光彩墨 · Liquid Silk</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:none}
+  canvas{display:block}
+  #fade{position:fixed;inset:0;z-index:10;background:#000;transition:opacity 1.2s ease;pointer-events:none}
+  #fade.done{opacity:0}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../node_modules/three/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'three';
+const RECORD=new URLSearchParams(location.search).has('record');
+const T_LOOP=150,W=Math.PI*2/T_LOOP;
+
+const FRAG=/* glsl */`
+precision highp float;
+uniform float uPh;
+uniform vec2 uRes;
+#define TAU 6.2831853
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  float a=h21(i),b=h21(i+vec2(1,0)),c=h21(i+vec2(0,1)),d=h21(i+vec2(1,1));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+float fbm(vec2 p){
+  float v=0.,a=.5;
+  mat2 m=rot(.6);
+  for(int i=0;i<6;i++){v+=a*noise2(p);p=m*p*2.05;a*=.5;}
+  return v;
+}
+
+/* iq 双重域扭曲：墨在水中的丝绸感；时间通过圆周漂移进入 → 严格循环 */
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  vec2 p=uv*1.7;
+  vec2 d1=vec2(sin(uPh),cos(uPh))*1.1;
+  vec2 d2=vec2(sin(uPh*2.+2.1),cos(uPh*2.+2.1))*.6;
+  vec2 d3=vec2(sin(uPh*3.+4.4),cos(uPh*3.+4.4))*.35;
+
+  vec2 q=vec2(fbm(p+d1),fbm(p+vec2(5.2,1.3)+d2));
+  vec2 r=vec2(fbm(p+3.6*q+vec2(1.7,9.2)+d2),fbm(p+3.6*q+vec2(8.3,2.8)+d3));
+  float v=fbm(p+3.4*r+d3);
+
+  /* 调色：黑底上的青-品红-鎏金丝绸 */
+  vec3 col=vec3(0.);
+  col=mix(col,vec3(.0,.55,.75),smoothstep(.25,.72,v)*1.1);
+  col=mix(col,vec3(.85,.1,.55),smoothstep(.35,.85,q.x)*.85);
+  col=mix(col,vec3(1.,.72,.18),smoothstep(.55,.95,r.y)*.8);
+  col=mix(col,vec3(.12,.05,.4),smoothstep(.6,.2,length(q))* .7);
+  /* 高光丝线 */
+  float sheen=pow(clamp(1.-abs(v-.55)*6.,0.,1.),3.);
+  col+=vec3(1.,.95,.85)*sheen*.55;
+  float sheen2=pow(clamp(1.-abs(q.y-.5)*7.,0.,1.),4.);
+  col+=vec3(.4,.9,1.)*sheen2*.4;
+  /* 深度暗纹 */
+  col*=.55+.7*v;
+  col*=1.05;
+
+  col=pow(col,vec3(.92));
+  vec2 vq=gl_FragCoord.xy/uRes;
+  col*=.35+.65*pow(36.*vq.x*vq.y*(1.-vq.x)*(1.-vq.y),.2);
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const mat=new THREE.ShaderMaterial({
+  uniforms:{uPh:{value:0},uRes:{value:new THREE.Vector2()}},
+  vertexShader:`void main(){gl_Position=vec4(position,1.);}`,
+  fragmentShader:FRAG,
+});
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+
+let first=true;
+function draw(t){
+  mat.uniforms.uPh.value=(t%T_LOOP)*W;
+  mat.uniforms.uRes.value.set(renderer.domElement.width,renderer.domElement.height);
+  renderer.render(scene,cam);
+  if(first){first=false;document.getElementById('fade').classList.add('done');}
+}
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);});
+const clock=new THREE.Clock();
+if(RECORD){
+  document.getElementById('fade').style.display='none';
+  window.__renderAt=(t)=>{draw(t);return true;};
+  window.__recordReady=true;
+}else{
+  (function loop(){draw(clock.getElapsedTime());requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>

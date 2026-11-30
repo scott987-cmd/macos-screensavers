@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>黑洞 · Gargantua</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:none}
+  canvas{display:block}
+  #fade{position:fixed;inset:0;z-index:10;background:#000;transition:opacity 1.2s ease;pointer-events:none}
+  #fade.done{opacity:0}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../node_modules/three/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'three';
+
+/* 循环框架：?record = 确定性逐帧渲染，T=150s 周期 */
+const RECORD = new URLSearchParams(location.search).has('record');
+const T_LOOP = 150, W = Math.PI * 2 / T_LOOP;
+
+const FRAG = /* glsl */`
+precision highp float;
+uniform float uPh;        // 0..2π 每循环
+uniform vec2  uRes;
+#define TAU 6.2831853
+
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  float a=h21(i),b=h21(i+vec2(1,0)),c=h21(i+vec2(0,1)),d=h21(i+vec2(1,1));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise2(p);p*=2.03;a*=.5;}return v;}
+
+vec3 stars(vec3 d){
+  vec3 col=vec3(0);
+  for(float i=0.;i<3.;i++){
+    vec3 q=d*(70.+i*70.);
+    vec3 id=floor(q);
+    float h=h13(id);
+    vec3 f=fract(q)-.5;
+    float star=smoothstep(.32,.0,length(f))*step(.975,h);
+    float tw=.7+.3*sin(uPh*40.+h*87.);
+    col+=star*tw*mix(vec3(.7,.8,1.),vec3(1.,.85,.7),fract(h*7.));
+  }
+  col+=vec3(.03,.035,.07)*pow(max(0.,1.-abs(d.y+.3*d.x)*1.6),2.);
+  return col;
+}
+
+/* 吸积盘发光：谐波漩涡条纹（整数倍 uPh，循环无缝）× 静态径向纹理 */
+vec3 diskColor(vec3 p){
+  float r=length(p.xz);
+  float a=atan(p.z,p.x);
+  float s=0.;
+  s+=.55*sin(a*7. -uPh*9. +r*4.);
+  s+=.35*sin(a*13.+uPh*16.-r*7.);
+  s+=.25*sin(a*3. -uPh*5. +r*2.);
+  float n=fbm(vec2(r*4.5,a*5.+r*2.));
+  float br=(.62+.45*s)*(.45+.6*n);
+  br*=pow(smoothstep(7.6,1.45,r),1.5)*2.2*smoothstep(1.18,1.55,r);
+  vec3 c=mix(vec3(1.,.92,.78),vec3(1.,.42,.08),smoothstep(1.3,6.,r));
+  return c*br;
+}
+
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  float az=uPh;
+  float el=.13+.06*sin(uPh*2.);
+  float cd=13.+1.2*sin(uPh*3.);
+  vec3 ro=vec3(cos(az)*cos(el),sin(el),sin(az)*cos(el))*cd;
+  vec3 ww=normalize(-ro);
+  vec3 uu=normalize(cross(vec3(0,1,0),ww));
+  vec3 vv=cross(ww,uu);
+  vec3 rd=normalize(uv.x*uu+uv.y*vv+1.35*ww);
+
+  /* 光线在引力场中弯曲积分：自然产生爱因斯坦环 / 上下双像 / 光子环 */
+  vec3 p=ro,v=rd,col=vec3(0);
+  float through=1.;
+  bool captured=false;
+  for(int i=0;i<170;i++){
+    float r2=dot(p,p),r=sqrt(r2);
+    float dt=clamp(r*.09,.02,.34);
+    v+=-p*(1.55/(r2*r))*dt;
+    v=normalize(v);
+    vec3 np=p+v*dt;
+    if(p.y*np.y<0.){
+      float f=p.y/(p.y-np.y);
+      vec3 hit=mix(p,np,f);
+      float hr=length(hit.xz);
+      if(hr>1.35&&hr<7.6){
+        vec3 tang=normalize(vec3(-hit.z,0.,hit.x));
+        float dop=1.+.62*dot(tang,v);
+        dop=pow(max(dop,.22),3.);
+        col+=through*diskColor(hit)*dop;
+        through*=.36;
+      }
+    }
+    p=np;
+    if(r<1.02){captured=true;break;}
+    if(r>42.)break;
+  }
+  if(!captured) col+=through*stars(v)*1.35;
+
+  col=1.-exp(-col*.95);
+  col=pow(col,vec3(.85));
+  vec2 q=gl_FragCoord.xy/uRes;
+  col*=.35+.65*pow(36.*q.x*q.y*(1.-q.x)*(1.-q.y),.18);
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+const PR=Math.min(window.devicePixelRatio||1,1.5);
+renderer.setPixelRatio(PR);
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const mat=new THREE.ShaderMaterial({
+  uniforms:{uPh:{value:0},uRes:{value:new THREE.Vector2()}},
+  vertexShader:`void main(){gl_Position=vec4(position,1.);}`,
+  fragmentShader:FRAG,
+});
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+
+let first=true;
+function draw(t){
+  mat.uniforms.uPh.value=(t%T_LOOP)*W;
+  mat.uniforms.uRes.value.set(renderer.domElement.width,renderer.domElement.height);
+  renderer.render(scene,cam);
+  if(first){first=false;document.getElementById('fade').classList.add('done');}
+}
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);});
+
+const clock=new THREE.Clock();
+if(RECORD){
+  document.getElementById('fade').style.display='none';
+  window.__renderAt=(t)=>{draw(t);return true;};
+  window.__recordReady=true;
+}else{
+  (function loop(){draw(clock.getElapsedTime());requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>

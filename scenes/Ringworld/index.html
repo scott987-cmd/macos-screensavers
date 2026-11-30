@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>行星环 · Ringworld</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:none}
+  canvas{display:block}
+  #fade{position:fixed;inset:0;z-index:10;background:#000;transition:opacity 1.2s ease;pointer-events:none}
+  #fade.done{opacity:0}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const RECORD=new URLSearchParams(location.search).has('record');
+const T_LOOP=150,W=Math.PI*2/T_LOOP;
+if(RECORD){let s=0x9e3779b9;Math.random=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+const SUN_DIR=new THREE.Vector3(1,.25,-.35).normalize();
+
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x000208,1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=.92;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,500);
+
+/* ---------- 背景星空 + 远星云 ---------- */
+{
+  const N=4500;
+  const pos=new Float32Array(N*3),cs=new Float32Array(N*3),sz=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    const th=Math.random()*Math.PI*2,phh=Math.acos(2*Math.random()-1),R=300+Math.random()*150;
+    pos[i*3]=Math.sin(phh)*Math.cos(th)*R;
+    pos[i*3+1]=Math.cos(phh)*R;
+    pos[i*3+2]=Math.sin(phh)*Math.sin(th)*R;
+    const u=Math.random(),dim=.4+Math.random()*.6;
+    const c=u<.12?[.6,.75,1]:u<.8?[1,1,1]:[1,.8,.6];
+    cs[i*3]=c[0]*dim;cs[i*3+1]=c[1]*dim;cs[i*3+2]=c[2]*dim;
+    sz[i]=.6+Math.pow(Math.random(),3)*2.2;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('aC',new THREE.BufferAttribute(cs,3));
+  g.setAttribute('aSz',new THREE.BufferAttribute(sz,1));
+  const m=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{uPh:{value:0}},
+    vertexShader:`
+      attribute vec3 aC;attribute float aSz;uniform float uPh;varying vec3 vC;
+      void main(){
+        vC=aC*(.75+.25*sin(uPh*25.+position.x*7.));
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*mv;
+        gl_PointSize=aSz*700./max(-mv.z,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 vC;
+      void main(){
+        float d=length(gl_PointCoord-.5)*2.;
+        if(d>1.)discard;
+        gl_FragColor=vec4(vC,exp(-d*d*6.));
+      }`,
+  });
+  const pts=new THREE.Points(g,m);
+  pts.frustumCulled=false;
+  scene.add(pts);
+  window.__starU=m.uniforms;
+}
+
+/* ---------- 行星 ---------- */
+const planetU={uPh:{value:0},uSun:{value:SUN_DIR}};
+{
+  const m=new THREE.Mesh(new THREE.SphereGeometry(2,96,64),new THREE.ShaderMaterial({
+    uniforms:planetU,
+    vertexShader:`
+      varying vec3 vN,vP,vV;
+      void main(){
+        vN=normalize(normalMatrix*normal);
+        vP=position;
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        vV=normalize(-mv.xyz);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader:`
+      uniform float uPh;uniform vec3 uSun;
+      varying vec3 vN,vP,vV;
+      float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        float a=h21(i),b=h21(i+vec2(1,0)),c=h21(i+vec2(0,1)),d=h21(i+vec2(1,1));
+        return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise2(p);p*=2.1;a*=.5;}return v;}
+      void main(){
+        vec3 n=normalize(vP);
+        float lat=n.y;
+        float lon=atan(n.z,n.x);
+        /* 大气带：纬向条带 + 湍流涡旋，自转 = 整数圈/循环 */
+        float spin=lon+uPh*2.;
+        float band=fbm(vec2(lat*5.5,spin*1.2));
+        float swirl=fbm(vec2(lat*9.+band*2.2,spin*2.4+band*3.));
+        vec3 c1=vec3(.96,.78,.48);
+        vec3 c2=vec3(.58,.34,.18);
+        vec3 c3=vec3(.99,.94,.84);
+        vec3 alb=mix(c1,c2,smoothstep(.26,.74,band));
+        alb=mix(alb,c3,smoothstep(.55,.85,swirl)*.55);
+        alb=mix(alb,vec3(.82,.4,.22),smoothstep(.65,.95,fbm(vec2(lat*3.-1.,spin*.7)))*.55);
+        /* 大红斑式风暴 */
+        vec2 storm=vec2(lat+.28,mod(spin+3.14,6.2831853)-3.14);
+        float sd=length(storm*vec2(7.,2.6));
+        alb=mix(alb,vec3(.85,.4,.25),smoothstep(1.2,.4,sd)*.8);
+        /* 光照 */
+        vec3 N=normalize(vN);
+        float dif=max(dot(N,uSun),0.);
+        float term=smoothstep(-.18,.25,dot(N,uSun));
+        vec3 col=alb*(dif*1.35+.05)*term + alb*.018;
+        /* 大气边缘 */
+        float fres=pow(1.-max(dot(N,normalize(vV)),0.),3.);
+        col+=vec3(.5,.65,1.)*fres*.4*term;
+        gl_FragColor=vec4(col,1.);
+      }`,
+  }));
+  scene.add(m);
+}
+
+/* ---------- 行星环 ---------- */
+{
+  const m=new THREE.Mesh(new THREE.RingGeometry(2.7,5.4,256,1),new THREE.ShaderMaterial({
+    uniforms:planetU,transparent:true,side:THREE.DoubleSide,depthWrite:false,
+    vertexShader:`
+      varying vec3 vP;varying vec3 vW;
+      void main(){
+        vP=position;
+        vW=(modelMatrix*vec4(position,1.)).xyz;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      uniform vec3 uSun;
+      varying vec3 vP;varying vec3 vW;
+      float h11(float p){return fract(sin(p*127.1)*43758.5453);}
+      void main(){
+        float r=length(vP.xy);
+        /* 径向细密条带 */
+        float bands=0.;
+        bands+=.55*h11(floor(r*34.));
+        bands+=.3*h11(floor(r*11.)+7.);
+        bands+=.25*sin(r*60.)*.5+.2;
+        float gap1=smoothstep(.05,.12,abs(r-3.6));        // 卡西尼缝
+        float gap2=smoothstep(.02,.06,abs(r-4.55));
+        float alpha=clamp(bands,0.,1.)*gap1*(.5+.5*gap2);
+        alpha*=smoothstep(2.7,2.9,r)*smoothstep(5.4,5.,r);
+        /* 行星阴影：环上背日侧被遮挡 */
+        vec3 toSun=uSun;
+        float behind=step(dot(normalize(vW),toSun),0.);
+        vec2 perp=vW.xz-toSun.xz*dot(vW.xz,toSun.xz);
+        float shadow=1.-behind*smoothstep(2.05,1.85,length(vW-toSun*dot(vW,toSun)))*.95;
+        vec3 col=mix(vec3(.45,.36,.24),vec3(.92,.8,.6),bands)*shadow;
+        col*= .85+.3*max(dot(vec3(0,1,0),uSun),0.);
+        gl_FragColor=vec4(col,alpha*.8);
+      }`,
+  }));
+  m.rotation.x=-Math.PI/2+.12;
+  scene.add(m);
+}
+
+/* ---------- 太阳辉光 ---------- */
+{
+  const cv=document.createElement('canvas');cv.width=cv.height=256;
+  const ctx=cv.getContext('2d');
+  const g=ctx.createRadialGradient(128,128,0,128,128,128);
+  g.addColorStop(0,'rgba(255,250,235,1)');
+  g.addColorStop(.12,'rgba(255,235,190,.85)');
+  g.addColorStop(.4,'rgba(255,200,120,.18)');
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,256,256);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),blending:THREE.AdditiveBlending,depthWrite:false}));
+  sp.position.copy(SUN_DIR.clone().multiplyScalar(180));
+  sp.scale.setScalar(60);
+  scene.add(sp);
+}
+
+/* ---------- 卫星 ---------- */
+const moons=[];
+{
+  const mgeo=new THREE.SphereGeometry(1,24,16);
+  const mmat=new THREE.MeshBasicMaterial({color:0x888899});
+  for(const [rr,sc,k,ph0] of [[7.4,.16,2,0],[9.6,.24,1,2.4]]){
+    const mm=new THREE.Mesh(mgeo,new THREE.ShaderMaterial({
+      uniforms:planetU,
+      vertexShader:`varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`uniform vec3 uSun;varying vec3 vN;
+        void main(){
+          float d=max(dot(normalize(vN),uSun),0.);
+          gl_FragColor=vec4(vec3(.7,.7,.75)*(d+.04),1.);
+        }`,
+    }));
+    mm.scale.setScalar(sc);
+    moons.push({mesh:mm,rr,k,ph0});
+    scene.add(mm);
+  }
+}
+
+/* ---------- 流星（确定性排程） ---------- */
+const meteors=[];
+const meteorSchedule=[];
+for(let i=0;i<10;i++){
+  meteorSchedule.push({
+    t0:i*15+3.7*((i*7)%3),
+    dur:1.5+(i%3)*.4,
+    a:i*2.4,
+    el:.3-(i%5)*.12,
+  });
+}
+const meteorGroup=new THREE.Group();
+scene.add(meteorGroup);
+function updateMeteors(tt){
+  while(meteorGroup.children.length)meteorGroup.remove(meteorGroup.children[0]);
+  for(const ms of meteorSchedule){
+    const k=(tt-ms.t0)/ms.dur;
+    if(k<0||k>1)continue;
+    const R=60;
+    const p0=new THREE.Vector3(Math.cos(ms.a)*R,Math.sin(ms.el)*R*.8,Math.sin(ms.a)*R);
+    const dir=new THREE.Vector3(Math.cos(ms.a+2.2),-.4,Math.sin(ms.a+2.2)).normalize();
+    const head=p0.clone().addScaledVector(dir,k*55);
+    const tail=head.clone().addScaledVector(dir,-7);
+    const g=new THREE.BufferGeometry().setFromPoints([tail,head]);
+    const m=new THREE.LineBasicMaterial({color:0xcfdfff,transparent:true,
+      opacity:Math.sin(Math.PI*k)*.8,blending:THREE.AdditiveBlending,depthWrite:false});
+    meteorGroup.add(new THREE.Line(g,m));
+  }
+}
+
+const composer=new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.28,.6,.3));
+composer.addPass(new OutputPass());
+
+let first=true;
+function draw(t){
+  const tt=t%T_LOOP;
+  const ph=tt*W;
+  planetU.uPh.value=ph;
+  window.__starU.uPh.value=ph;
+  for(const mn of moons){
+    const a=ph*mn.k+mn.ph0;
+    mn.mesh.position.set(Math.cos(a)*mn.rr,.3*Math.sin(a*2),Math.sin(a)*mn.rr);
+  }
+  updateMeteors(tt);
+  const az=ph;
+  const el=.27+.13*Math.sin(ph*2);
+  const d=10.5+1.8*Math.sin(ph*3+.8);
+  camera.position.set(Math.cos(az)*Math.cos(el)*d,Math.sin(el)*d+.8,Math.sin(az)*Math.cos(el)*d);
+  camera.lookAt(0,0,0);
+  composer.render();
+  if(first){first=false;document.getElementById('fade').classList.add('done');}
+}
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);
+});
+const clock=new THREE.Clock();
+if(RECORD){
+  document.getElementById('fade').style.display='none';
+  window.__renderAt=(t)=>{draw(t);return true;};
+  window.__recordReady=true;
+}else{
+  (function loop(){draw(clock.getElapsedTime());requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>

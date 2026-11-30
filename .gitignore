@@ -7,5 +7,6 @@ dist/
 render/
 *.saver/
 *.mp4
+!previews/*.mp4
 *.zip
 *.ppm

@@ -1,0 +1,104 @@
+{
+  "TideWatch": {
+    "title": "潮汐灯塔",
+    "style": "风暴海景",
+    "description": "低机位广角，近浪淹没视线，再露出远处孤塔。",
+    "seed": 3771,
+    "prompt": "Create an astonishing photoreal live-action widescreen ocean sequence for a silent ambient film, 16:9 full bleed. A tiny lonely stone lighthouse far out on a black basalt sea stack in a genuinely enormous North Atlantic storm. Low water-level 28mm large-format camera, foreground heaving swells reveal and hide the foot of the far rock. Obsidian blue, cold teal water, silver-white lace of backlit spindrift, an amber Fresnel beam rotates slowly through bands of sea mist. The sea is anatomically convincing: a long swell rolls sideways and breaks hard into luminous spray against the stack, then recedes. An immense cloud ceiling, subtle veiled moonlight, preserved shadow texture with delicate film grain. Single continuous very slow floating lateral camera move, subject offset to right third, real parallax at several depths. Begin and end in similar open-water composition. Majestic, ominous, precise like premium IMAX maritime photography. A genuine moving motion picture. No type, no captions, no logos, no music, no bars.",
+    "method": "HappyHorse 1.1 / text-to-video",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "requested_seconds": 12
+  },
+  "RainTram": {
+    "title": "雨巷电车",
+    "style": "雨夜黑色电影",
+    "description": "贴着湿路看电车从近处经过，琥珀色车窗和冷青色街灯映入路面。",
+    "seed": 5013,
+    "prompt": "An exquisitely composed live-action Hong Kong rain-noir night scene on authentic 35mm emulsion, widescreen 16:9. Camera sheltered under a shop arcade, shoulder height near a rain-slick tramway. Down the canyon of dense old apartment buildings an emerald vintage double-decker tram rolls slowly toward camera then past one side; warm moving squares of its windows and red tail-lamp reflections stretch across wet asphalt, pedestrians as distant umbrellas, a cool cyan fluorescent shop interior. Strong depth: near black pillar and droplets off an awning, middle-distance tram, far-off defocused street lamps dissolving into drizzle. An unhurried, restrained lateral tracking shot, physically credible wheels and overhead power lines. Underexposed shadows with readable textures, halation round practical lights, a brief flare when the tram passes. Atmospheric late-night crime cinema, not futuristic and not animation. Natural continuous action, no title, no overlaid words, no brands, no bars, no music.",
+    "method": "HappyHorse 1.1 / text-to-video",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "requested_seconds": 12
+  },
+  "BrassCalibre": {
+    "title": "黄铜钟芯",
+    "style": "珠宝工艺微距",
+    "description": "贴近齿轮的加工纹，沿宝石轴承移动焦点，捕捉摆轮的振荡。",
+    "method": "Blender 5.2 / Cycles",
+    "visual_brief": "Superlative photoreal horological cinematography for a luxury mechanical watch film. No dial or case, only the interior of an actual antique hand-wound watch movement, filling the whole 16:9 frame like an immense brass industrial city. Camera glides a few millimetres above the bridges at an oblique grazing angle. Foreground wheel rim out of focus, several levels of precisely meshing brass involute teeth at believable counter-rotating speeds, a polished ruby jewel sharply in focus, steel hairspring and a balance wheel oscillating around its pivot behind it. Deliberately slow macro slider and one delicate rack focus from ruby to steel escape wheel. Extreme tactile detail: concentric machine marks, chamfered highlights, brushed nickel, oil meniscus. Dark charcoal negative space, warm champagne brass, tiny crimson glints. Sculpted chiaroscuro jeweller's studio light, natural shallow depth, geometric precision. Single continuous shot. No numbers, no text, no logos, no human hands, no borders."
+  },
+  "ReedFlight": {
+    "title": "苇洲飞鹤",
+    "style": "银盐黑白野生动物",
+    "description": "长焦平移跟随飞鹤，羽毛在白雾、远山和虚化芦苇之间展开。",
+    "seed": 7461,
+    "prompt": "A stunning fine-art BLACK AND WHITE wildlife motion picture on luminous silver-gelatin film, full-width 16:9. Track a pair of real adult red-crowned cranes in graceful side profile flying low over a misty Japanese marsh. Long black neck markings and trailing legs, broad white wings tipped in black, unmistakable realistic crane anatomy. Camera pans smoothly at their speed with an 85–135mm lens. Reeds out of focus slide past close to the lens, the birds occupy the middle distance, distant layers of dark hills almost disappear into bright white mist. Clean, rich monochrome with a full tonal scale, feathers clearly resolved, tremendous quiet negative space. Let one bird bank slightly toward us while the second remains further behind; wings beat slowly and naturally, no distorted limbs. One continuous elegiac documentary shot. No text, no colored highlights, no borders.",
+    "method": "HappyHorse 1.1 / text-to-video",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "requested_seconds": 12
+  },
+  "DuneCaravan": {
+    "title": "沙海驼铃",
+    "style": "大画幅沙漠史诗",
+    "description": "从高空横切沙脊，渺小驼队和长影给出整片沙海的尺度。",
+    "seed": 8330,
+    "prompt": "An epic 65mm desert landscape aerial in full 16:9. A real caravan of about seven tiny camels and one guide slowly follows the knife edge of an enormous apricot sand dune near sunset, extremely long thin shadows falling diagonally into the blue-grey lee slope. Foreground dune crest is very close beneath the camera with fine wind-carved ripples; a succession of gigantic empty dunes recedes into atmospheric haze. Oblique high aerial, not a vertical map. Slow sideways helicopter drift reveals the next ridge behind the first, intense multi-plane parallax, the caravan stays small and readable. No sky needed except a sliver far above the dune sea. Wind streams loose grains off the crest in fine filaments. Restrained terracotta and burnished gold against velvety indigo shade, monumental silence, beautifully exposed sand, no fantasy. Genuine photographic texture, no postcard saturation, no lettering, no borders.",
+    "method": "HappyHorse 1.1 / text-to-video",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "requested_seconds": 12
+  },
+  "ClayRally": {
+    "title": "红土对打",
+    "style": "红土高速摄影",
+    "description": "场边极低机位看球弹地，红土飞扬，背景球员与看台拉开纵深。",
+    "seed": 9622,
+    "prompt": "Photoreal high-speed sports cinema at a professional outdoor clay tennis court, shot in natural SUPER SLOW MOTION on a long lens only inches above the red clay. The decisive subject is one single yellow felt tennis ball approaching, making one convincing bounce close to a chalk line and lifting away in a shower of fine terracotta grains. A tennis player's real shoes and legs slide through the middle distance to reach the shot; far court, net, stadium shadows and crowd dissolve into creamy optical bokeh. Do not show faces up close. Low raking afternoon sun behind the action makes individual clay particles incandescent. The white court line runs into perspective, alternating dark green background and orange court, camera makes a short controlled ground-level track following the action rather than a top-down view. Real felt texture and granular dirt, natural motion blur and plausible ball physics. One smooth continuous moving shot, no freeze frames, no logos, no text, no borders.",
+    "method": "HappyHorse 1.1 / text-to-video",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "requested_seconds": 12
+  },
+  "LancetLight": {
+    "title": "彩窗午后",
+    "style": "哥特建筑光影",
+    "description": "广角镜头越过近处石柱，露出高窗、拱顶和穿过灰尘的彩光。",
+    "seed": 10735,
+    "prompt": "A sublime live-action architectural film inside an immense medieval Gothic cathedral, full-frame 16:9. Very wide 18mm low-angle lens at the side aisle. A near dark carved pillar glides past the left edge as the camera slowly dollies inward and arcs to reveal the vast height of a vaulted nave and soaring lancet stained-glass windows distant on the right. Cobalt, ruby and pale gold sunlight physically streams through centuries-old glass, distinct soft volumetric beams in dusty air, complex colored light pools on worn limestone paving. Tiny far away in the nave a lone unidentifiable human figure provides scale. Stone ribs and successive arches frame each other far into shadow. Authentic masonry texture and leaded glass details. Reverent restrained ecclesiastical chiaroscuro, bits of dust moving where the light catches. A continuous patient reveal, no fantasy, no synthetic neon, no titles or logos, no bars.",
+    "method": "HappyHorse 1.1 / text-to-video",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "requested_seconds": 12
+  },
+  "AlpineCable": {
+    "title": "雪岭索道",
+    "style": "雪山探险纪实",
+    "description": "贴着岩壁横移，红色吊厢越过深谷，雪峰从云层后展开。",
+    "seed": 11519,
+    "prompt": "A breathtaking live-action alpine expedition documentary, huge snow-covered Swiss alpine massif on a crystal-cold blue morning. Camera travels laterally on a parallel cable above a vertiginous glacial valley. A single vivid cardinal-red metal cable-car cabin runs on a taut visible cable diagonally across middle distance; the windows reflect the mountains. In the very near foreground a crag slips past, opening a spectacular view down the sheer drop to a ribbon of forest thousands of feet below, and beyond to gigantic sharply detailed snow ridges and shadowed blue crevasses. Sun-bathed back rim on the red cabin makes its size legible against the vast wall of ice. Bright high-key alpine documentary photography, restrained 1970s reversal-film color, long atmospheric perspective. One continuous medium-wide parallel tracking shot, natural motion, subject stays visible, no lettering, no logos, no framing bars.",
+    "method": "HappyHorse 1.1 / text-to-video",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "requested_seconds": 12
+  },
+  "VelvetGroove": {
+    "title": "黑胶慢转",
+    "style": "唱片棚拍",
+    "description": "沿黑胶沟槽掠过唱针，掠射光勾出纹路，再将焦点交给红宝石针尖。",
+    "method": "Blender 5.2 / Cycles",
+    "visual_brief": "An exceptionally elegant analogue record cinematograph. Intimate photoreal extreme macro shot from almost level with the surface of a black vinyl LP spinning on a real turntable. The curved parallel grooves in near foreground sweep away like a black topographic landscape. A fixed champagne tonearm and small ruby stylus remain steady in the middle distance as the record turns continuously beneath the needle, its fine dust and eccentric reflections rotating; a softly blurred plum-red central label deep in the background with no lettering visible. Slowly glide along the tangential grooves and pull focus once to the needle's contact point. Single amber strip light and a cool plum rim carve liquid highlights across polished steel and glossy vinyl against dark velvet. Editorial music-album photography, deliberate precise studio composition, close focus, true optical bokeh, single continuous live action, no overlaid text, no brands, no bars."
+  },
+  "KoiGarden": {
+    "title": "锦鲤回游",
+    "style": "水下自然摄影",
+    "description": "潜在莲叶下，红白锦鲤从镜头前穿过，水面折射和游动光斑投向池底。",
+    "seed": 13909,
+    "prompt": "An immersive photoreal underwater nature film in a deep clear Japanese koi pond, a truly SUBMERGED lens looking diagonally upward, not an overhead garden view. One beautiful large red-and-ivory Kohaku koi swims very close across the lens, its scales, barbels and translucent fluttering pectoral fins exquisitely resolved; two smaller gold koi glide in the emerald distance. Beyond them hang dark lily stems and the silhouettes of floating pads, a rippling mirror of the sky overhead, shafts of warm sun breaking the water into moving caustics on smooth stone. A slow aquatic camera drift, subtle buoyancy and real near-to-far occlusion, delicate suspended flecks, natural forward swimming with the tails propelling the fish, no fish deforming. Jewel-like water, rich malachite greens and restrained vermilion, documentary realism with an enveloping sense of depth. No people, no text or logo, full-bleed 16:9.",
+    "method": "HappyHorse 1.1 / text-to-video",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "requested_seconds": 12
+  }
+}

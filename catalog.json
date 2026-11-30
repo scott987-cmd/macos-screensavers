@@ -85,122 +85,202 @@
   },
   "TideWatch": {
     "title": "潮汐灯塔",
-    "description": "暮色下，灯塔的光束扫过海面，碎浪沿礁石一层层铺开。",
+    "description": "低机位广角，近浪淹没视线，再露出远处孤塔。",
     "bundle_id": "io.github.scott987-cmd.tidewatch",
     "principal": "TideWatchSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 32,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 11.166666666666666,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 32,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 268
   },
   "RainTram": {
     "title": "雨巷电车",
-    "description": "青绿色电车驶过砖楼与店铺，车窗的暖光在湿漉漉的路面上移动。",
+    "description": "贴着湿路看电车从近处经过，琥珀色车窗和冷青色街灯映入路面。",
     "bundle_id": "io.github.scott987-cmd.raintram",
     "principal": "RainTramSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 32,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 12.0,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 32,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 288
   },
   "BrassCalibre": {
     "title": "黄铜钟芯",
-    "description": "透过夹板看三枚黄铜轮啮合，红宝石轴承旁的摆轮往复摆动。",
+    "description": "贴近齿轮的加工纹，沿宝石轴承移动焦点，捕捉摆轮的振荡。",
     "bundle_id": "io.github.scott987-cmd.brasscalibre",
     "principal": "BrassCalibreSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 32,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 12.0,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 32,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 288
   },
   "ReedFlight": {
     "title": "苇洲飞鹤",
-    "description": "丹顶鹤舒展黑色飞羽，穿过晨日与河滩，近处芦花随风俯仰。",
+    "description": "长焦平移跟随飞鹤，羽毛在白雾、远山和虚化芦苇之间展开。",
     "bundle_id": "io.github.scott987-cmd.reedflight",
     "principal": "ReedFlightSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 36,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 12.0,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 36,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 288
   },
   "DuneCaravan": {
     "title": "沙海驼铃",
-    "description": "驼队沿沙脊跋涉，逆光把脚下的影子拉长，细沙顺风掠过。",
+    "description": "从高空横切沙脊，渺小驼队和长影给出整片沙海的尺度。",
     "bundle_id": "io.github.scott987-cmd.dunecaravan",
     "principal": "DuneCaravanSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 36,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 12.0,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 36,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 288
   },
   "ClayRally": {
     "title": "红土对打",
-    "description": "从球场上空看两名球员沿底线换位，网球弹地后飞向另一端。",
+    "description": "场边极低机位看球弹地，红土飞扬，背景球员与看台拉开纵深。",
     "bundle_id": "io.github.scott987-cmd.clayrally",
     "principal": "ClayRallySaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 32,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 12.0,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 32,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 288
   },
   "LancetLight": {
     "title": "彩窗午后",
-    "description": "琥珀、钴蓝与石榴红的尖拱彩窗在石地上投下缓慢偏移的光。",
+    "description": "广角镜头越过近处石柱，露出高窗、拱顶和穿过灰尘的彩光。",
     "bundle_id": "io.github.scott987-cmd.lancetlight",
     "principal": "LancetLightSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 36,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 23.916666666666668,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 36,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 574
   },
   "AlpineCable": {
     "title": "雪岭索道",
-    "description": "红黄两色吊厢在雪峰前相向而行，经过钢架支柱和背阴的山谷。",
+    "description": "贴着岩壁横移，红色吊厢越过深谷，雪峰从云层后展开。",
     "bundle_id": "io.github.scott987-cmd.alpinecable",
     "principal": "AlpineCableSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 32,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 12.0,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 32,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 288
   },
   "VelvetGroove": {
     "title": "黑胶慢转",
-    "description": "唱针落在旋转的黑胶纹路上，唱片反光与中心纸标缓缓转过。",
+    "description": "沿黑胶沟槽掠过唱针，掠射光勾出纹路，再将焦点交给红宝石针尖。",
     "bundle_id": "io.github.scott987-cmd.velvetgroove",
     "principal": "VelvetGrooveSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 32,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 12.0,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 32,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 288
   },
   "KoiGarden": {
     "title": "锦鲤回游",
-    "description": "红白锦鲤在睡莲浮叶下交错游过，鱼身转弯时尾鳍随水摆动。",
+    "description": "潜在莲叶下，红白锦鲤从镜头前穿过，水面折射和游动光斑投向池底。",
     "bundle_id": "io.github.scott987-cmd.koigarden",
     "principal": "KoiGardenSaverView",
-    "build": 1,
-    "renderer": "canvas",
-    "seconds": 36,
+    "build": 2,
+    "renderer": "cinema",
+    "seconds": 12.0,
     "width": 1920,
-    "height": 1200,
-    "fps": 24
+    "height": 1080,
+    "fps": 24,
+    "illustration": {
+      "renderer": "canvas",
+      "seconds": 36,
+      "width": 1920,
+      "height": 1200,
+      "fps": 24
+    },
+    "frames": 288
   }
 }

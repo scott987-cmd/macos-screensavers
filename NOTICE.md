@@ -7,3 +7,5 @@
 流光彩墨参考了 Inigo Quilez 的多层域扭曲方法。[Domain Warping](https://iquilezles.org/articles/warp/)
 
 《近拱点》的飞船与舱内模型由 Blender 脚本生成，造型灵感来自电影《星际穿越》。本作是独立创作。模型、成像算法及参考资料见[制作说明](scenes/Periapsis/README.md)。
+
+电影版中的灯塔、电车、飞鹤、驼队、网球、教堂、索道和锦鲤镜头由 HappyHorse 1.1 根据分镜生成。钟芯与唱机使用本项目的模型和 Blender Cycles 绘制。摄影设计、原件和成片重建流程见[电影版制作说明](cinema/README.md)。

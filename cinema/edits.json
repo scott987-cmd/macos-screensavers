@@ -1,0 +1,124 @@
+{
+  "TideWatch": {
+    "start": 0,
+    "end": 288,
+    "overlap": 20,
+    "transition": "flow"
+  },
+  "RainTram": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "cut-in",
+    "detail": [
+      0,
+      50
+    ],
+    "center": [
+      0.53,
+      0.75
+    ],
+    "zoom": 1.62,
+    "roll": 55
+  },
+  "ReedFlight": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "cut-in",
+    "detail": [
+      174,
+      288
+    ],
+    "center": [
+      0.57,
+      0.53
+    ],
+    "zoom": 1.37,
+    "roll": 45
+  },
+  "DuneCaravan": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "cut-in",
+    "detail": [
+      202,
+      288
+    ],
+    "center": [
+      0.42,
+      0.7
+    ],
+    "zoom": 1.48,
+    "roll": 30
+  },
+  "ClayRally": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "cut-in",
+    "detail": [
+      0,
+      68
+    ],
+    "center": [
+      0.54,
+      0.61
+    ],
+    "zoom": 1.32,
+    "roll": 26
+  },
+  "LancetLight": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "return",
+    "frames": 574,
+    "roll": 65
+  },
+  "AlpineCable": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "cut-in",
+    "detail": [
+      0,
+      85
+    ],
+    "center": [
+      0.49,
+      0.51
+    ],
+    "zoom": 1.43,
+    "roll": 95
+  },
+  "KoiGarden": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "cut-in",
+    "detail": [
+      173,
+      288
+    ],
+    "center": [
+      0.56,
+      0.63
+    ],
+    "zoom": 1.46,
+    "roll": 13
+  },
+  "BrassCalibre": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "periodic"
+  },
+  "VelvetGroove": {
+    "start": 0,
+    "end": 288,
+    "overlap": 0,
+    "transition": "periodic"
+  }
+}

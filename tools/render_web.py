@@ -75,7 +75,8 @@ def capture(args, directory):
         page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(f"{base}/scenes/{args.scene}/?record=1")
+        entry = "illustration.html" if args.archive else "index.html"
+        page.goto(f"{base}/scenes/{args.scene}/{entry}?record=1")
         page.wait_for_function("window.__recordReady === true", timeout=60000)
         if args.illustration:
             capture_illustration(page, args, total)
@@ -122,8 +123,16 @@ if __name__ == "__main__":
     parser.add_argument("--height", type=int)
     parser.add_argument("--fps", type=int)
     parser.add_argument("--still-at", type=float, help="Capture a single JPEG at this time in seconds")
+    parser.add_argument("--illustration", action="store_true", help="Render the archived v1.1 illustration of a cinematic scene")
     args = parser.parse_args()
     scene = scenes[args.scene]
+    args.archive = scene.get("renderer") == "cinema"
+    if args.archive and not args.illustration:
+        parser.error("The current film uses cinema/finish.py. Use --illustration for the v1.1 artwork.")
+    if args.illustration and not args.archive:
+        parser.error("--illustration applies to the ten scenes with archived v1.1 artwork.")
+    if args.archive:
+        scene = scene["illustration"]
     args.seconds = scene.get("seconds", PERIOD)
     args.illustration = scene.get("renderer") == "canvas"
     for key, default in [("width", 3840), ("height", 2160), ("fps", 30)]:

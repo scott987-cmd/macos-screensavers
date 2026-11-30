@@ -10,7 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build(name, scene, video, output):
+def build(name, scene, video, output, *, poster=None):
     output.mkdir(parents=True, exist_ok=True)
     destination = output / (name + ".saver")
     if destination.exists():
@@ -39,7 +39,7 @@ def build(name, scene, video, output):
         )
         (contents / "Info.plist").write_bytes(plistlib.dumps(info))
         shutil.copyfile(video, resources / "Flight.mp4")
-        shutil.copyfile(ROOT / "previews" / (name + ".jpg"), resources / "Poster.jpg")
+        shutil.copyfile(poster if poster is not None else ROOT / "previews" / (name + ".jpg"), resources / "Poster.jpg")
         shutil.copyfile(ROOT / "LICENSE", resources / "LICENSE.txt")
         subprocess.run([
             "sips", "-Z", "280", str(resources / "Poster.jpg"), "-s", "format", "tiff",

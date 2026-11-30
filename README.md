@@ -4,6 +4,12 @@
 
 [下载最新版本](https://github.com/scott987-cmd/macos-screensavers/releases/latest) · [近拱点的光线积分与飞船轨道](scenes/Periapsis/README.md) · [开源许可](LICENSE)
 
+## GPT-6.2 Astra 与视频模型的八组同题镜头
+
+同一盏灯塔的浪头，写进着色器和交给 HappyHorse 生成，各是什么样？55 秒内上下对照八个题材。两版都能下载，双版本合集可同时安装 16 款屏保。
+
+[观看 X 宣传片](https://github.com/scott987-cmd/macos-screensavers/releases/download/showcase-v1/Astra-vs-HappyHorse-X.mp4) · [下载双版本合集](https://github.com/scott987-cmd/macos-screensavers/releases/download/showcase-v1/Dual-Edition-Screensavers.zip) · [逐镜头时间表与剪辑源码](showcase/README.md)
+
 ## 第二辑 · 十个纯代码镜头
 
 v1.4.0 为八个纯代码镜头重新照明。海上的冷色天光映出浪脊，电车的暖窗映进积水，教堂的彩光穿过铅条落在石板上。机位和循环沿用初版，各款附完整的几何、材质和摄影机源码。钟芯与唱机沿用 v1.2.0 的三维建模版本。安装包均为 1920 × 1080、24 fps 的无声循环。

@@ -1,0 +1,6 @@
+GPT-6.2 Astra 只写代码，离视频模型还有多远？
+
+我把 8 个题材各做了两款 Mac 屏保。上方是 Python + Metal，下方是 HappyHorse 1.1。机位和光路可以写进代码，浪头撞碎、翼尖张开、锦鲤转身时，模型版的细节更自然。
+
+两套都已开源，可以同时安装。
+https://github.com/scott987-cmd/macos-screensavers/releases/tag/showcase-v1

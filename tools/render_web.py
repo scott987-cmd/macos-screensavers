@@ -126,9 +126,10 @@ if __name__ == "__main__":
     parser.add_argument("--illustration", action="store_true", help="Render the archived v1.1 illustration of a cinematic scene")
     args = parser.parse_args()
     scene = scenes[args.scene]
-    args.archive = scene.get("renderer") == "cinema"
+    args.archive = "illustration" in scene
     if args.archive and not args.illustration:
-        parser.error("The current film uses cinema/finish.py. Use --illustration for the v1.1 artwork.")
+        tool = "procedural/render.py" if scene["renderer"] == "procedural" else "cinema/finish.py"
+        parser.error(f"The current film uses {tool}. Use --illustration for the v1.1 artwork.")
     if args.illustration and not args.archive:
         parser.error("--illustration applies to the ten scenes with archived v1.1 artwork.")
     if args.archive:

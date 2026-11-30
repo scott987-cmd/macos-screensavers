@@ -1,39 +1,41 @@
 # macOS Screensavers · 屏保作品集
 
-22 款为 Mac 制作的无声动态屏保。第二辑以十种摄影方式重访十个题材，包括风暴海景、黑白飞鹤、机械微距与水下锦鲤。每款都可以单独安装，播放时直接读取包内影片，离线可用。
+22 款为 Mac 制作的无声动态屏保。第二辑的十款画面均由代码构建，八款使用 Python 和 Metal，钟芯与唱机使用 Blender Cycles。每款都可以单独安装，播放时直接读取包内影片，离线可用。
 
 [下载最新版本](https://github.com/scott987-cmd/macos-screensavers/releases/latest) · [近拱点的光线积分与飞船轨道](scenes/Periapsis/README.md) · [开源许可](LICENSE)
 
-## 第二辑 · 十个电影镜头
+## 第二辑 · 十个纯代码镜头
 
-[观看动态合辑](https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/Cinematic-Preview.mp4) · [一次下载十款](https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/Cinematic-Screensavers.zip) · [制作工程与分镜](cinema/README.md)
+v1.3.0 重制了八款三维屏保。每款独立构建网格、运动、材质与摄影机，附完整渲染源码。钟芯与唱机沿用 v1.2.0 的三维建模版本。安装包均为 1920 × 1080、24 fps 的无声循环。
 
-每款均为 1920 × 1080、24 fps。点击作品名下载独立安装包，点击图片查看大图。
+[观看八款动态预览](https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/Procedural-Preview.mp4) · [一次下载这八款](https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/Procedural-Screensavers.zip) · [场景源码与重渲染说明](procedural/README.md) · [钟芯与唱机的制作工程](cinema/tabletop.py)
+
+点击作品名下载独立安装包，点击图片查看大图。
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="previews/TideWatch.jpg"><img src="previews/TideWatch.jpg" alt="潮汐灯塔的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/TideWatch.saver.zip"><b>潮汐灯塔 · 风暴海景</b></a><br>低机位广角，近浪淹没视线，再露出远处孤塔。</td>
-<td width="50%" valign="top"><a href="previews/RainTram.jpg"><img src="previews/RainTram.jpg" alt="雨巷电车的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/RainTram.saver.zip"><b>雨巷电车 · 雨夜黑色电影</b></a><br>贴着湿路看电车从近处经过，琥珀色车窗和冷青色街灯映入路面。</td>
+<td width="50%" valign="top"><a href="previews/TideWatch.jpg"><img src="previews/TideWatch.jpg" alt="潮汐灯塔的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/TideWatch.saver.zip"><b>潮汐灯塔 · 风暴海景</b></a><br>低机位随涌浪起伏，湿礁遮住塔基，旋转灯束扫过海雾。</td>
+<td width="50%" valign="top"><a href="previews/RainTram.jpg"><img src="previews/RainTram.jpg" alt="雨巷电车的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/RainTram.saver.zip"><b>雨巷电车 · 雨夜黑色电影</b></a><br>廊柱下的机位看双层电车会车，车窗与灯光在湿路上形成倒影。</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="previews/BrassCalibre.jpg"><img src="previews/BrassCalibre.jpg" alt="黄铜钟芯的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/BrassCalibre.saver.zip"><b>黄铜钟芯 · 珠宝工艺微距</b></a><br>贴近齿轮的加工纹，沿宝石轴承移动焦点，捕捉摆轮的振荡。</td>
-<td width="50%" valign="top"><a href="previews/ReedFlight.jpg"><img src="previews/ReedFlight.jpg" alt="苇洲飞鹤的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/ReedFlight.saver.zip"><b>苇洲飞鹤 · 银盐黑白野生动物</b></a><br>长焦平移跟随飞鹤，羽毛在白雾、远山和虚化芦苇之间展开。</td>
+<td width="50%" valign="top"><a href="previews/ReedFlight.jpg"><img src="previews/ReedFlight.jpg" alt="苇洲飞鹤的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/ReedFlight.saver.zip"><b>苇洲飞鹤 · 黑白长焦</b></a><br>镜头与飞鹤同速前进，多层芦苇在前景掠过，远岸隐入薄雾。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="previews/DuneCaravan.jpg"><img src="previews/DuneCaravan.jpg" alt="沙海驼铃的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/DuneCaravan.saver.zip"><b>沙海驼铃 · 大画幅沙漠史诗</b></a><br>从高空横切沙脊，渺小驼队和长影给出整片沙海的尺度。</td>
-<td width="50%" valign="top"><a href="previews/ClayRally.jpg"><img src="previews/ClayRally.jpg" alt="红土对打的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/ClayRally.saver.zip"><b>红土对打 · 红土高速摄影</b></a><br>场边极低机位看球弹地，红土飞扬，背景球员与看台拉开纵深。</td>
+<td width="50%" valign="top"><a href="previews/DuneCaravan.jpg"><img src="previews/DuneCaravan.jpg" alt="沙海驼铃的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/DuneCaravan.saver.zip"><b>沙海驼铃 · 沙脊航拍</b></a><br>从斜上方跟随八头骆驼和向导，队列和长影勾出沙脊的曲线。</td>
+<td width="50%" valign="top"><a href="previews/ClayRally.jpg"><img src="previews/ClayRally.jpg" alt="红土对打的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/ClayRally.saver.zip"><b>红土对打 · 球场高速摄影</b></a><br>贴地跟随旋转的网球，观察触地压缩、飞起的红土和后方滑步。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="previews/LancetLight.jpg"><img src="previews/LancetLight.jpg" alt="彩窗午后的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/LancetLight.saver.zip"><b>彩窗午后 · 哥特建筑光影</b></a><br>广角镜头越过近处石柱，露出高窗、拱顶和穿过灰尘的彩光。</td>
-<td width="50%" valign="top"><a href="previews/AlpineCable.jpg"><img src="previews/AlpineCable.jpg" alt="雪岭索道的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/AlpineCable.saver.zip"><b>雪岭索道 · 雪山探险纪实</b></a><br>贴着岩壁横移，红色吊厢越过深谷，雪峰从云层后展开。</td>
+<td width="50%" valign="top"><a href="previews/LancetLight.jpg"><img src="previews/LancetLight.jpg" alt="彩窗午后的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/LancetLight.saver.zip"><b>彩窗午后 · 哥特建筑光影</b></a><br>镜头沿柱列向内推进，三联尖窗投下彩光，长椅前的人物标出中殿的高度。</td>
+<td width="50%" valign="top"><a href="previews/AlpineCable.jpg"><img src="previews/AlpineCable.jpg" alt="雪岭索道的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/AlpineCable.saver.zip"><b>雪岭索道 · 高山纪实</b></a><br>横向跟随沿承载索运行的红色吊厢，近岩、谷底与远处雪线依次展开。</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="previews/VelvetGroove.jpg"><img src="previews/VelvetGroove.jpg" alt="黑胶慢转的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/VelvetGroove.saver.zip"><b>黑胶慢转 · 唱片棚拍</b></a><br>沿黑胶沟槽掠过唱针，掠射光勾出纹路，再将焦点交给红宝石针尖。</td>
-<td width="50%" valign="top"><a href="previews/KoiGarden.jpg"><img src="previews/KoiGarden.jpg" alt="锦鲤回游的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.2.0/KoiGarden.saver.zip"><b>锦鲤回游 · 水下自然摄影</b></a><br>潜在莲叶下，红白锦鲤从镜头前穿过，水面折射和游动光斑投向池底。</td>
+<td width="50%" valign="top"><a href="previews/KoiGarden.jpg"><img src="previews/KoiGarden.jpg" alt="锦鲤回游的电影镜头"></a><br><a href="https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.3.0/KoiGarden.saver.zip"><b>锦鲤回游 · 水下近摄</b></a><br>红白锦鲤摆尾经过镜头，后方鱼群、莲梗和池底水纹拉开距离。</td>
 </tr>
 </table>
 
-此前的平面插画版可在 [v1.1.0](https://github.com/scott987-cmd/macos-screensavers/releases/tag/v1.1.0) 下载。
+上一版的八个文生视频镜头保存在 [v1.2.0](https://github.com/scott987-cmd/macos-screensavers/releases/tag/v1.2.0)。此前的平面插画版可在 [v1.1.0](https://github.com/scott987-cmd/macos-screensavers/releases/tag/v1.1.0) 下载。
 
 ## 第一辑 · 太空、自然与分形
 
@@ -98,7 +100,7 @@ python tools/render_web.py Aurora dist/aurora.jpg --still-at 38 --width 960 --he
 python tools/render_web.py Aurora dist/Aurora.mp4
 ```
 
-第二辑的三维源场景、生成镜头的分镜、镜头原件和循环处理指令见[电影版制作说明](cinema/README.md)。旧插画仍可用 `python tools/render_web.py KoiGarden dist/illustration.mp4 --illustration` 渲染。
+八款纯代码镜头可从 [Python 场景和 Metal 渲染器](procedural/README.md) 完整重建。钟芯、唱机及 v1.2.0 的制作方法见[前版制作说明](cinema/README.md)。旧插画仍可用 `python tools/render_web.py KoiGarden dist/illustration.mp4 --illustration` 渲染。
 
 《近拱点》使用 C++20 积分 Kerr 时空中的光线，用 Python 演化盘面纹理，再用 Blender 生成飞船与驾驶舱。工程提供主片、独立的穿越视界短片和数值校验。[渲染指令与物理模型](scenes/Periapsis/README.md)
 

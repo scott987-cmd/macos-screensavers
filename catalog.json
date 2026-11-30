@@ -85,12 +85,12 @@
   },
   "TideWatch": {
     "title": "潮汐灯塔",
-    "description": "低机位广角，近浪淹没视线，再露出远处孤塔。",
+    "description": "低机位随涌浪起伏，湿礁遮住塔基，旋转灯束扫过海雾。",
     "bundle_id": "io.github.scott987-cmd.tidewatch",
     "principal": "TideWatchSaverView",
-    "build": 2,
-    "renderer": "cinema",
-    "seconds": 11.166666666666666,
+    "build": 3,
+    "renderer": "procedural",
+    "seconds": 16,
     "width": 1920,
     "height": 1080,
     "fps": 24,
@@ -101,16 +101,16 @@
       "height": 1200,
       "fps": 24
     },
-    "frames": 268
+    "frames": 384
   },
   "RainTram": {
     "title": "雨巷电车",
-    "description": "贴着湿路看电车从近处经过，琥珀色车窗和冷青色街灯映入路面。",
+    "description": "廊柱下的机位看双层电车会车，车窗与灯光在湿路上形成倒影。",
     "bundle_id": "io.github.scott987-cmd.raintram",
     "principal": "RainTramSaverView",
-    "build": 2,
-    "renderer": "cinema",
-    "seconds": 12.0,
+    "build": 3,
+    "renderer": "procedural",
+    "seconds": 18,
     "width": 1920,
     "height": 1080,
     "fps": 24,
@@ -121,7 +121,7 @@
       "height": 1200,
       "fps": 24
     },
-    "frames": 288
+    "frames": 432
   },
   "BrassCalibre": {
     "title": "黄铜钟芯",
@@ -145,12 +145,12 @@
   },
   "ReedFlight": {
     "title": "苇洲飞鹤",
-    "description": "长焦平移跟随飞鹤，羽毛在白雾、远山和虚化芦苇之间展开。",
+    "description": "镜头与飞鹤同速前进，多层芦苇在前景掠过，远岸隐入薄雾。",
     "bundle_id": "io.github.scott987-cmd.reedflight",
     "principal": "ReedFlightSaverView",
-    "build": 2,
-    "renderer": "cinema",
-    "seconds": 12.0,
+    "build": 3,
+    "renderer": "procedural",
+    "seconds": 16,
     "width": 1920,
     "height": 1080,
     "fps": 24,
@@ -161,16 +161,16 @@
       "height": 1200,
       "fps": 24
     },
-    "frames": 288
+    "frames": 384
   },
   "DuneCaravan": {
     "title": "沙海驼铃",
-    "description": "从高空横切沙脊，渺小驼队和长影给出整片沙海的尺度。",
+    "description": "从斜上方跟随八头骆驼和向导，队列和长影勾出沙脊的曲线。",
     "bundle_id": "io.github.scott987-cmd.dunecaravan",
     "principal": "DuneCaravanSaverView",
-    "build": 2,
-    "renderer": "cinema",
-    "seconds": 12.0,
+    "build": 3,
+    "renderer": "procedural",
+    "seconds": 20,
     "width": 1920,
     "height": 1080,
     "fps": 24,
@@ -181,16 +181,16 @@
       "height": 1200,
       "fps": 24
     },
-    "frames": 288
+    "frames": 480
   },
   "ClayRally": {
     "title": "红土对打",
-    "description": "场边极低机位看球弹地，红土飞扬，背景球员与看台拉开纵深。",
+    "description": "贴地跟随旋转的网球，观察触地压缩、飞起的红土和后方滑步。",
     "bundle_id": "io.github.scott987-cmd.clayrally",
     "principal": "ClayRallySaverView",
-    "build": 2,
-    "renderer": "cinema",
-    "seconds": 12.0,
+    "build": 3,
+    "renderer": "procedural",
+    "seconds": 12,
     "width": 1920,
     "height": 1080,
     "fps": 24,
@@ -205,12 +205,12 @@
   },
   "LancetLight": {
     "title": "彩窗午后",
-    "description": "广角镜头越过近处石柱，露出高窗、拱顶和穿过灰尘的彩光。",
+    "description": "镜头沿柱列向内推进，三联尖窗投下彩光，长椅前的人物标出中殿的高度。",
     "bundle_id": "io.github.scott987-cmd.lancetlight",
     "principal": "LancetLightSaverView",
-    "build": 2,
-    "renderer": "cinema",
-    "seconds": 23.916666666666668,
+    "build": 3,
+    "renderer": "procedural",
+    "seconds": 24,
     "width": 1920,
     "height": 1080,
     "fps": 24,
@@ -221,16 +221,16 @@
       "height": 1200,
       "fps": 24
     },
-    "frames": 574
+    "frames": 576
   },
   "AlpineCable": {
     "title": "雪岭索道",
-    "description": "贴着岩壁横移，红色吊厢越过深谷，雪峰从云层后展开。",
+    "description": "横向跟随沿承载索运行的红色吊厢，近岩、谷底与远处雪线依次展开。",
     "bundle_id": "io.github.scott987-cmd.alpinecable",
     "principal": "AlpineCableSaverView",
-    "build": 2,
-    "renderer": "cinema",
-    "seconds": 12.0,
+    "build": 3,
+    "renderer": "procedural",
+    "seconds": 20,
     "width": 1920,
     "height": 1080,
     "fps": 24,
@@ -241,7 +241,7 @@
       "height": 1200,
       "fps": 24
     },
-    "frames": 288
+    "frames": 480
   },
   "VelvetGroove": {
     "title": "黑胶慢转",
@@ -265,12 +265,12 @@
   },
   "KoiGarden": {
     "title": "锦鲤回游",
-    "description": "潜在莲叶下，红白锦鲤从镜头前穿过，水面折射和游动光斑投向池底。",
+    "description": "红白锦鲤摆尾经过镜头，后方鱼群、莲梗和池底水纹拉开距离。",
     "bundle_id": "io.github.scott987-cmd.koigarden",
     "principal": "KoiGardenSaverView",
-    "build": 2,
-    "renderer": "cinema",
-    "seconds": 12.0,
+    "build": 3,
+    "renderer": "procedural",
+    "seconds": 18,
     "width": 1920,
     "height": 1080,
     "fps": 24,
@@ -281,6 +281,6 @@
       "height": 1200,
       "fps": 24
     },
-    "frames": 288
+    "frames": 432
   }
 }

@@ -6,7 +6,7 @@
 
 ## 第二辑 · 十幅新景
 
-点击预览图查看大图，点击作品名下载屏保。十款新作均为 1920 × 1200、24 fps，每段循环 32 或 36 秒。[观看十款动态合辑](https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.1.0/Ten-New-Scenes.mp4)
+点击预览图查看大图，点击作品名下载屏保。十款新作均为 1920 × 1200、24 fps，每段循环 32 或 36 秒。[一次下载十款新屏保](https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.1.0/Ten-New-Scenes.zip) · [观看十款动态合辑](https://github.com/scott987-cmd/macos-screensavers/releases/download/v1.1.0/Ten-New-Scenes.mp4)
 
 <table>
 <tr>
